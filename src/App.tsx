@@ -35,6 +35,7 @@ import {
   Copy,
   Check,
   X,
+  Menu,
 } from 'lucide-react';
 
 // Register GSAP plugins
@@ -100,15 +101,22 @@ export default function App() {
   const progressBarRef = useRef<HTMLDivElement>(null);
 
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>('about');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('work');
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
   const [portraitTilt, setPortraitTilt] = useState({ rx: 0, ry: 0 });
+  const copyTimerRef = useRef<number | null>(null);
 
-  const copyEmail = () => {
-    navigator.clipboard?.writeText('mtd28123@gmail.com');
-    setEmailCopied(true);
-    setTimeout(() => setEmailCopied(false), 2200);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('mtd28123@gmail.com');
+      setEmailCopied(true);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setEmailCopied(false), 2200);
+    } catch {
+      window.location.href = 'mailto:mtd28123@gmail.com';
+    }
   };
 
   // Global Cmd+K / Ctrl+K shortcut for Command Palette
@@ -127,34 +135,10 @@ export default function App() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-
-      // 1. Fade & slide in the table of contents items with smooth stagger
-      gsap.from('.index-item', {
-        opacity: 0,
-        y: 18,
-        duration: 0.8,
-        stagger: 0.08,
-        ease: 'power3.out',
-        delay: 0.4,
-      });
-
-      // 2. Scroll-triggered editorial reveals for major sections
       const sections = gsap.utils.toArray<HTMLElement>('.gsap-section');
-      sections.forEach((sec) => {
-        gsap.from(sec.querySelectorAll('.gsap-fade-up'), {
-          scrollTrigger: {
-            trigger: sec,
-            start: 'top 84%',
-            toggleActions: 'play none none reverse',
-          },
-          opacity: 0,
-          y: 30,
-          duration: 0.85,
-          stagger: 0.12,
-          ease: 'power2.out',
-        });
 
-        // Track active section in navbar
+      // 1. Active section tracking in navbar (always on — conveys location, not motion)
+      sections.forEach((sec) => {
         if (sec.id) {
           ScrollTrigger.create({
             trigger: sec,
@@ -166,22 +150,7 @@ export default function App() {
         }
       });
 
-      // 3. Project spotlight cards stagger entrance
-      ScrollTrigger.batch('.gsap-spotlight', {
-        start: 'top 84%',
-        onEnter: (batch) => {
-          gsap.from(batch, {
-            opacity: 0,
-            y: 36,
-            duration: 0.8,
-            stagger: 0.16,
-            ease: 'power2.out',
-            overwrite: true,
-          });
-        },
-      });
-
-      // 4. Top scroll reading progress bar (GPU scaleX only)
+      // 2. Top scroll reading progress bar (GPU scaleX only — always on)
       if (progressBarRef.current) {
         gsap.fromTo(
           progressBarRef.current,
@@ -199,7 +168,54 @@ export default function App() {
         );
       }
 
-      // 5. Tactile 60fps cursor ambient glow using gsap.quickTo (desktop / no reduced motion)
+      // 3. Calm play-once scroll reveals (skipped when user enables Reduce Motion)
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.index-item', {
+          opacity: 0,
+          y: 10,
+          duration: 0.5,
+          stagger: 0.05,
+          ease: 'power3.out',
+          delay: 0.25,
+          clearProps: 'transform,opacity',
+        });
+
+        sections.forEach((sec) => {
+          const targets = sec.querySelectorAll('.gsap-fade-up');
+          if (!targets.length) return;
+          gsap.from(targets, {
+            scrollTrigger: {
+              trigger: sec,
+              start: 'top 86%',
+              toggleActions: 'play none none none',
+            },
+            opacity: 0,
+            y: 18,
+            duration: 0.6,
+            stagger: 0.08,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          });
+        });
+
+        ScrollTrigger.batch('.gsap-spotlight', {
+          start: 'top 86%',
+          once: true,
+          onEnter: (batch) => {
+            gsap.from(batch, {
+              opacity: 0,
+              y: 22,
+              duration: 0.65,
+              stagger: 0.12,
+              ease: 'power3.out',
+              overwrite: true,
+              clearProps: 'transform,opacity',
+            });
+          },
+        });
+      });
+
+      // 4. Tactile 60fps cursor ambient glow using gsap.quickTo (desktop / no reduced motion)
       mm.add('(pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
         const glow = cursorGlowRef.current;
         if (!glow) return;
@@ -226,18 +242,8 @@ export default function App() {
 
   const additionalProjects = [
     {
-      id: 'pinoybot-archive',
-      num: '05',
-      title: 'PinoyBot & PinoyBot-Cebu',
-      subtitle: 'Code-Switched NLP Token Classifier (AILRIC 2026)',
-      description:
-        'Scikit-learn token classification pipeline for informal Filipino-English discourse. Evaluates sub-word n-grams and Tagalog affix rules over 42,000+ COHFIE tokens.',
-      tags: ['Python', 'Jupyter', 'NLP', 'Scikit-Learn'],
-      github: 'https://github.com/lraaak/pinoybot',
-    },
-    {
       id: 'hiker-app',
-      num: '06',
+      num: '05',
       title: 'HikerApp Database Management System',
       subtitle: 'Relational Platform for Hikers & Mountain Guides',
       description:
@@ -247,7 +253,7 @@ export default function App() {
     },
     {
       id: 'data-pipeline',
-      num: '07',
+      num: '06',
       title: 'Kotlin Data Pipeline & Telemetry Ingestion',
       subtitle: 'High-Performance ETL Processing',
       description:
@@ -258,20 +264,17 @@ export default function App() {
   ];
 
   const navLinks = [
-    { id: 'about', label: 'I. About' },
+    { id: 'work', label: 'I. Work' },
     { id: 'research', label: 'II. Research' },
-    { id: 'work', label: 'III. Work' },
-    { id: 'demo', label: 'IV. Sandbox' },
-    { id: 'arsenal', label: 'V. Arsenal' },
-    { id: 'contact', label: 'VI. Contact' },
+    { id: 'about', label: 'III. About' },
+    { id: 'arsenal', label: 'IV. Arsenal' },
+    { id: 'contact', label: 'V. Contact' },
   ];
-
-  const skillMatches = selectedSkill ? SKILL_PROJECT_MAP[selectedSkill] || [] : [];
 
   return (
     <div
       ref={mainContainerRef}
-      className="relative min-h-screen bg-[#0e0c0b] text-[#f7f2ec] selection:bg-[#BFAC95] selection:text-[#0e0c0b] bg-grain"
+      className="relative min-h-screen bg-canvas text-cream selection:bg-clay selection:text-canvas bg-grain"
     >
       {/* Interactive Command Palette (Cmd+K / Ctrl+K) */}
       <CommandPalette
@@ -287,7 +290,7 @@ export default function App() {
         className="pointer-events-none fixed top-0 left-0 z-10 hidden md:block w-[460px] h-[460px] -ml-[230px] -mt-[230px] rounded-full opacity-60 will-change-transform"
         style={{
           background:
-            'radial-gradient(circle, rgba(217, 198, 176, 0.085) 0%, rgba(140, 119, 100, 0.025) 42%, transparent 72%)',
+            'radial-gradient(circle, rgb(var(--c-sand) / 0.06) 0%, rgb(var(--c-mocha) / 0.02) 42%, transparent 72%)',
         }}
       />
 
@@ -295,29 +298,29 @@ export default function App() {
       <div className="fixed inset-0 pointer-events-none editorial-glow z-0" />
 
       {/* Top Header / Monograph with Live Scroll Progress */}
-      <header className="sticky top-0 z-30 border-b border-[#8C7764]/20 bg-[#0e0c0b]/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-mocha/20 bg-canvas/85 backdrop-blur-md">
         <div
           ref={progressBarRef}
           aria-hidden
-          className="h-[2px] w-full origin-left bg-gradient-to-r from-[#8C7764] via-[#D9C6B0] to-[#f7f2ec] will-change-transform"
+          className="h-[2px] w-full origin-left bg-gradient-to-r from-mocha via-sand to-cream will-change-transform"
         />
 
-        <div className="flex items-center justify-between px-6 py-4 md:px-12">
-          <a href="#" className="group flex items-center gap-3">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 md:px-12">
+          <a href="#" className="group flex items-center gap-2.5 sm:gap-3">
             <img
               src="./karl.jpg"
               alt="Karl Divinagracia"
-              className="w-9 h-9 rounded-full object-cover object-top border border-[#BFAC95]/55 shadow-sm transition-transform group-hover:scale-105"
+              className="w-9 h-9 rounded-full object-cover object-top border border-clay/55 shadow-sm transition-transform group-hover:scale-105"
             />
-            <span className="font-serif text-2xl font-bold tracking-widest text-[#D9C6B0] group-hover:text-[#f7f2ec] transition-colors">
+            <span className="font-serif text-2xl font-bold tracking-widest text-sand group-hover:text-cream transition-colors">
               KD
             </span>
-            <span className="hidden sm:inline font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-[#D9CEC5]/75">
+            <span className="hidden sm:inline font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-linen">
               Karl Divinagracia
             </span>
           </a>
 
-          <nav className="hidden lg:flex items-center gap-7 font-mono text-xs sm:text-sm uppercase tracking-[0.16em]">
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-7 font-mono text-xs sm:text-sm uppercase tracking-[0.16em]">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -326,389 +329,194 @@ export default function App() {
                   href={`#${link.id}`}
                   className={`relative py-1 transition-colors ${
                     isActive
-                      ? 'text-[#f7f2ec] font-bold'
-                      : 'text-[#e2d7cc]/70 hover:text-[#D9C6B0]'
+                      ? 'text-cream font-bold'
+                      : 'text-linen hover:text-sand'
                   }`}
                 >
                   {link.label}
                   {isActive && (
-                    <span className="absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#D9C6B0] rounded-full" />
+                    <span className="absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-sand rounded-full" />
                   )}
                 </a>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            {/* Desktop Command Palette trigger */}
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-[#8C7764]/45 bg-[#151210] hover:border-[#BFAC95] text-[#D9C6B0] hover:text-[#f7f2ec] text-xs font-mono transition-colors"
+              className="hidden lg:inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-full border border-mocha/45 bg-surface hover:border-clay text-sand hover:text-cream text-xs font-mono transition-colors"
               title="Open Quick Command Palette (⌘K)"
             >
-              <Command className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Menu</span>
-              <kbd className="px-1.5 py-0.5 rounded bg-[#241e1a] text-[10px] text-[#BFAC95]">⌘K</kbd>
+              <Command className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Menu</span>
+              <kbd className="px-1.5 py-0.5 rounded bg-raised text-xs text-clay">⌘K</kbd>
+            </button>
+
+            {/* Mobile / Tablet Navigation Drawer toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-expanded={mobileNavOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="lg:hidden inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full border border-mocha/45 bg-surface hover:border-clay text-sand hover:text-cream text-xs font-mono uppercase tracking-wider transition-colors"
+            >
+              {mobileNavOpen ? (
+                <X className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Menu className="w-4 h-4" aria-hidden="true" />
+              )}
+              <span>Menu</span>
             </button>
 
             <a
               href="https://drive.google.com/file/d/1zFwlgeaDxsgYstWLG66KwTGHv3hR-Bcm/view?usp=sharing"
               target="_blank"
-              rel="noreferrer"
-              className="group inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#BFAC95]/45 bg-[#1c1815] hover:bg-[#BFAC95] text-[#f7f2ec] hover:text-[#0e0c0b] text-xs sm:text-sm font-mono tracking-wider transition-all duration-200 shadow-sm"
+              rel="noopener noreferrer"
+              aria-label="Open Resume PDF"
+              className="group inline-flex items-center gap-1.5 sm:gap-2 min-h-[40px] px-3.5 sm:px-4 py-2 rounded-full border border-clay/45 bg-raised hover:bg-clay text-cream hover:text-canvas text-xs sm:text-sm font-mono tracking-wider transition-all duration-200 shadow-sm"
             >
-              <FileDown className="w-4 h-4 text-[#BFAC95] group-hover:text-[#0e0c0b] transition-colors" />
-              <span className="hidden sm:inline">Resume</span>
+              <FileDown className="w-4 h-4 text-clay group-hover:text-canvas transition-colors" aria-hidden="true" />
+              <span>Resume</span>
             </a>
           </div>
         </div>
+
+        {/* Mobile / Tablet Slide-Down Drawer */}
+        {mobileNavOpen && (
+          <nav
+            id="mobile-nav-drawer"
+            aria-label="Mobile Navigation"
+            className="lg:hidden border-t border-mocha/25 bg-surface/95 backdrop-blur-md px-5 py-4 space-y-1"
+          >
+            {navLinks.map((link) => {
+              const isActive = activeSection === link.id;
+              return (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={() => setMobileNavOpen(false)}
+                  className={`flex items-center justify-between min-h-[44px] px-3 rounded-lg font-mono text-sm uppercase tracking-[0.16em] transition-colors ${
+                    isActive
+                      ? 'bg-raised text-cream font-bold'
+                      : 'text-linen hover:bg-raised/60 hover:text-sand'
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  <ChevronRight className="w-4 h-4 text-clay" aria-hidden="true" />
+                </a>
+              );
+            })}
+            <div className="pt-3 mt-2 border-t border-mocha/20 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  setPaletteOpen(true);
+                }}
+                className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg border border-mocha/40 bg-canvas text-sand hover:text-cream text-xs font-mono uppercase tracking-wider transition-colors"
+              >
+                <Command className="w-3.5 h-3.5 text-clay" aria-hidden="true" />
+                <span>Quick Jump</span>
+              </button>
+            </div>
+          </nav>
+        )}
       </header>
 
-      {/* HERO SECTION — Editorial Display with SVG Path Drawing */}
-      <section className="relative z-10 flex flex-col items-center justify-center pt-8 pb-20 px-6 text-center">
-        {/* Animated Path Drawing Component */}
-        <div className="w-full max-w-6xl mx-auto">
+      <main>
+      {/* HERO SECTION — Calm Single-Viewport Editorial Display */}
+      <section className="relative z-10 flex flex-col items-center justify-center pt-6 pb-12 sm:pt-8 sm:pb-14 px-6 text-center max-w-6xl mx-auto">
+        {/* Animated Path Drawing Component (draws once and settles) */}
+        <div className="w-full max-w-5xl mx-auto">
           <PathDrawingPortfolioHero
             brand="KARL DIVINAGRACIA"
             eyebrow="DE LA SALLE UNIVERSITY • MANILA"
             tagline="Software Engineer & Machine Learning Researcher"
-            fromColor="#f0e1cf"
-            toColor="#BFAC95"
+            fromColor="#dfd3c5"
+            toColor="#c4ad92"
+            loop={false}
           />
         </div>
 
-        {/* Interactive Prompt Pill */}
-        <button
-          type="button"
-          onClick={() => setPaletteOpen(true)}
-          className="mt-2 inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-[#8C7764]/40 bg-[#151210]/85 hover:border-[#D9C6B0] text-xs sm:text-sm font-mono text-[#D9C6B0] hover:text-[#f7f2ec] transition-all hover:scale-[1.02]"
+        {/* Eligibility & Recruiter Positioning Line */}
+        <p className="mt-4 max-w-2xl font-mono text-xs sm:text-sm text-linen leading-relaxed">
+          BSCS Software Technology &middot; DLSU (Expected 2028) &middot;{' '}
+          <span className="text-sand font-semibold">3.82 GWA</span> &middot; Seeking{' '}
+          <span className="text-cream font-semibold">SWE &amp; Data Science Internships</span>
+        </p>
+
+        {/* Primary & Secondary CTAs */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="#work"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-clay hover:bg-sand text-canvas text-xs sm:text-sm font-mono uppercase tracking-wider font-bold transition-all active:scale-95 shadow-md shadow-clay/15"
+          >
+            <span>Explore Selected Work</span>
+            <ChevronRight className="w-4 h-4" />
+          </a>
+
+          <a
+            href="https://drive.google.com/file/d/1zFwlgeaDxsgYstWLG66KwTGHv3hR-Bcm/view?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-clay/45 bg-raised hover:border-sand text-cream text-xs sm:text-sm font-mono uppercase tracking-wider transition-colors"
+          >
+            <FileDown className="w-4 h-4 text-clay" />
+            <span>View Resume</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-3 rounded-full border border-mocha/40 bg-surface/85 hover:border-sand text-xs font-mono text-sand hover:text-cream transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-clay" aria-hidden="true" />
+            <span>Quick Jump</span>
+            <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-raised2 text-cream">⌘K</kbd>
+          </button>
+        </div>
+
+        {/* Compact Editorial Roman-Numeral Index & Colophon */}
+        <div
+          id="index"
+          className="w-full max-w-4xl mx-auto mt-8 pt-5 border-t border-mocha/25 flex flex-col sm:flex-row items-center justify-between gap-4"
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#BFAC95]" />
-          <span>Interactive Portfolio &bull; Press <kbd className="px-1.5 py-0.5 rounded bg-[#26201b] text-[#f7f2ec] mx-0.5">⌘K</kbd> or play with any project below</span>
-        </button>
-
-        {/* Editorial Table of Contents / Index */}
-        <div id="index" className="w-full max-w-2xl mx-auto mt-10 pt-10 border-t border-[#8C7764]/30">
-          <div className="space-y-5 text-left font-serif text-base sm:text-xl md:text-2xl tracking-wide text-[#D9C6B0]">
-            <a
-              href="#about"
-              className="index-item flex items-center justify-between group hover:text-[#f7f2ec] transition-colors"
-            >
-              <span className="font-semibold uppercase tracking-[0.14em] group-hover:translate-x-1.5 transition-transform">
-                About &amp; Profile
-              </span>
-              <span className="dotted-leader group-hover:border-[#f0e1cf] transition-colors" />
-              <span className="font-mono text-sm sm:text-base font-semibold text-[#BFAC95] group-hover:text-[#f7f2ec]">I</span>
-            </a>
-
-            <a
-              href="#research"
-              className="index-item flex items-center justify-between group hover:text-[#f7f2ec] transition-colors"
-            >
-              <span className="font-semibold uppercase tracking-[0.14em] group-hover:translate-x-1.5 transition-transform">
-                AILRIC 2026 Research
-              </span>
-              <span className="dotted-leader group-hover:border-[#f0e1cf] transition-colors" />
-              <span className="font-mono text-sm sm:text-base font-semibold text-[#BFAC95] group-hover:text-[#f7f2ec]">II</span>
-            </a>
-
-            <a
-              href="#work"
-              className="index-item flex items-center justify-between group hover:text-[#f7f2ec] transition-colors"
-            >
-              <span className="font-semibold uppercase tracking-[0.14em] group-hover:translate-x-1.5 transition-transform">
-                Featured Work &amp; Interactive Demos
-              </span>
-              <span className="dotted-leader group-hover:border-[#f0e1cf] transition-colors" />
-              <span className="font-mono text-sm sm:text-base font-semibold text-[#BFAC95] group-hover:text-[#f7f2ec]">III</span>
-            </a>
-
-            <a
-              href="#demo"
-              className="index-item flex items-center justify-between group hover:text-[#f7f2ec] transition-colors"
-            >
-              <span className="font-semibold uppercase tracking-[0.14em] group-hover:translate-x-1.5 transition-transform">
-                Interactive Lab: PinoyBot
-              </span>
-              <span className="dotted-leader group-hover:border-[#f0e1cf] transition-colors" />
-              <span className="font-mono text-sm sm:text-base font-semibold text-[#BFAC95] group-hover:text-[#f7f2ec]">IV</span>
-            </a>
-
-            <a
-              href="#arsenal"
-              className="index-item flex items-center justify-between group hover:text-[#f7f2ec] transition-colors"
-            >
-              <span className="font-semibold uppercase tracking-[0.14em] group-hover:translate-x-1.5 transition-transform">
-                Technical Arsenal
-              </span>
-              <span className="dotted-leader group-hover:border-[#f0e1cf] transition-colors" />
-              <span className="font-mono text-sm sm:text-base font-semibold text-[#BFAC95] group-hover:text-[#f7f2ec]">V</span>
-            </a>
-
-            <a
-              href="#contact"
-              className="index-item flex items-center justify-between group hover:text-[#f7f2ec] transition-colors"
-            >
-              <span className="font-semibold uppercase tracking-[0.14em] group-hover:translate-x-1.5 transition-transform">
-                Contact &amp; Transmissions
-              </span>
-              <span className="dotted-leader group-hover:border-[#f0e1cf] transition-colors" />
-              <span className="font-mono text-sm sm:text-base font-semibold text-[#BFAC95] group-hover:text-[#f7f2ec]">VI</span>
-            </a>
-          </div>
-
-          {/* Roman Edition & Glyph */}
-          <div className="mt-14 text-center text-[#BFAC95]/85 space-y-2">
-            <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.32em] font-semibold">v. MMXXVI</p>
-            <p className="text-2xl select-none text-[#D9C6B0]">☽</p>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION I: ABOUT — Smoothly Integrated 3D Tilt Photo & Key Highlights */}
-      <section
-        id="about"
-        className="gsap-section relative z-10 py-28 px-6 md:px-12 max-w-6xl mx-auto border-t border-[#8C7764]/20"
-      >
-        <div className="gsap-fade-up flex items-center gap-4 mb-10">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-[#D9C6B0] font-bold">
-            01 / Profile
-          </span>
-          <div className="flex-1 h-px bg-[#8C7764]/30" />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
-          {/* Left Column: 3D Tilt Framed Archival Photo + Quick Meta */}
-          <div className="gsap-fade-up md:col-span-5 space-y-5">
-            <div
-              onMouseMove={handlePortraitMove}
-              onMouseLeave={() => setPortraitTilt({ rx: 0, ry: 0 })}
-              style={{
-                transform: `perspective(900px) rotateX(${portraitTilt.rx}deg) rotateY(${portraitTilt.ry}deg)`,
-                transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
-              className="relative group rounded-2xl overflow-hidden border border-[#8C7764]/45 hover:border-[#D9C6B0]/70 bg-[#151210] shadow-2xl will-change-transform"
-            >
-              <img
-                src="./karl.jpg"
-                alt="Karl Matthew T. Divinagracia"
-                className="w-full h-auto aspect-[4/5] object-cover object-top filter contrast-[1.03] brightness-[0.98] transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0e0c0b] via-transparent to-transparent opacity-85" />
-
-              <div className="absolute bottom-0 left-0 right-0 p-6 text-left">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#BFAC95]/20 border border-[#BFAC95]/45 text-[#f0e1cf] text-xs font-mono uppercase tracking-wider font-semibold mb-2.5 backdrop-blur-md">
-                  <GraduationCap className="w-3.5 h-3.5" />
-                  De La Salle University
-                </span>
-                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#f7f2ec] leading-snug">
-                  Karl Matthew T. Divinagracia
-                </h3>
-                <p className="font-mono text-xs sm:text-sm text-[#D9C6B0] flex items-center gap-1.5 mt-1">
-                  <MapPin className="w-3.5 h-3.5" />
-                  Manila, Philippines
-                </p>
-              </div>
-            </div>
-
-            {/* Coursework snippet card */}
-            <div className="p-6 rounded-xl border border-[#8C7764]/30 bg-[#151210]/90 backdrop-blur-sm space-y-2.5 shadow-xl text-left">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#D9C6B0] font-bold block">
-                Coursework Foundations
-              </span>
-              <p className="text-sm font-mono leading-relaxed text-[#e2d7cc]/85">
-                Algorithms &bull; Data Structures &bull; Machine Learning &bull; Database Systems &bull; Software
-                Development &bull; Distributed Systems
-              </p>
-            </div>
-          </div>
-
-          {/* Right Column: Bio Narrative & Key Highlights */}
-          <div className="gsap-fade-up md:col-span-7 space-y-7 text-left">
-            <h2 className="font-serif text-4xl sm:text-5xl text-[#f7f2ec] tracking-tight leading-[1.12] font-bold">
-              Engineering <em className="italic font-normal text-[#D9C6B0]">rigorous software</em>, scalable architectures, and{' '}
-              <em className="italic font-normal text-[#D9C6B0]">intelligent systems</em>.
-            </h2>
-            <p className="text-base sm:text-lg leading-relaxed text-[#e6dcd2] font-sans">
-              I am a Computer Science undergraduate majoring in Software Technology at{' '}
-              <strong className="text-[#f7f2ec] font-semibold">De La Salle University - Manila</strong>, where I maintain First Dean&apos;s Honors with a{' '}
-              <strong className="text-[#D9C6B0] font-mono font-bold">3.82 GWA</strong>.
-            </p>
-            <p className="text-base sm:text-lg leading-relaxed text-[#e6dcd2] font-sans">
-              My work converges at the intersection of natural language processing, machine learning
-              heuristics, and production-grade full-stack systems. Whether presenting peer-reviewed token
-              classification research at national colloquiums, building full-scale mobile &amp; facility
-              management platforms, or writing pure-TypeScript AlphaZero RL engines, I focus on clean software
-              craftsmanship and empirical problem-solving.
-            </p>
-
-            {/* Key Highlights Grid */}
-            <div className="p-7 rounded-xl border border-[#8C7764]/35 bg-[#151210]/90 backdrop-blur-sm space-y-5 shadow-xl">
-              <div className="flex items-center justify-between pb-3.5 border-b border-[#8C7764]/20">
-                <span className="font-mono text-xs sm:text-sm uppercase tracking-widest text-[#D9C6B0] font-bold">
-                  Key Highlights
-                </span>
-                <Award className="w-5 h-5 text-[#BFAC95]" />
-              </div>
-
-              <div className="grid grid-cols-2 gap-6 text-left">
-                <div>
-                  <div className="font-serif text-3xl sm:text-4xl font-bold text-[#f7f2ec]">3.82</div>
-                  <div className="font-mono text-xs text-[#D9CEC5]/75 uppercase tracking-wider mt-1">
-                    Cumulative GWA (DLSU)
-                  </div>
-                </div>
-
-                <div>
-                  <div className="font-serif text-3xl sm:text-4xl font-bold text-[#D9C6B0]">1st</div>
-                  <div className="font-mono text-xs text-[#D9CEC5]/75 uppercase tracking-wider mt-1">
-                    Dean&apos;s Honor Lister
-                  </div>
-                </div>
-
-                <div>
-                  <div className="font-serif text-3xl sm:text-4xl font-bold text-[#f7f2ec]">42,000+</div>
-                  <div className="font-mono text-xs text-[#D9CEC5]/75 uppercase tracking-wider mt-1">
-                    Tokens in Research Corpus
-                  </div>
-                </div>
-
-                <div>
-                  <div className="font-serif text-3xl sm:text-4xl font-bold text-[#D9C6B0]">Top 3</div>
-                  <div className="font-mono text-xs text-[#D9CEC5]/75 uppercase tracking-wider mt-1">
-                    STEM Capstone (DLSZ)
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-2 flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-serif text-sm sm:text-base tracking-wide text-sand">
+            {navLinks.map((link) => (
               <a
-                href="#contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#BFAC95] hover:bg-[#D9C6B0] text-[#0e0c0b] text-sm font-mono uppercase tracking-wider font-bold transition-all active:scale-95 shadow-md shadow-[#BFAC95]/15"
+                key={link.id}
+                href={`#${link.id}`}
+                className="index-item hover:text-cream transition-colors"
               >
-                <span>Initiate Contact</span>
-                <ChevronRight className="w-4 h-4" />
+                {link.label}
               </a>
-              <a
-                href="https://github.com/lraaak"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#8C7764]/45 bg-[#151210] hover:border-[#BFAC95] text-sm font-mono text-[#f7f2ec] transition-colors shadow-sm"
-              >
-                <GithubIcon className="w-4 h-4 text-[#BFAC95]" />
-                <span>github.com/lraaak</span>
-              </a>
-            </div>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2.5 text-clay shrink-0">
+            <span className="font-mono text-xs uppercase tracking-[0.26em] font-semibold">v. MMXXVI</span>
+            <span className="text-lg select-none text-sand" aria-hidden="true">☽</span>
           </div>
         </div>
       </section>
 
-      {/* SECTION II: RESEARCH & COLLOQUIUM */}
-      <section
-        id="research"
-        className="gsap-section relative z-10 py-28 px-6 md:px-12 max-w-6xl mx-auto border-t border-[#8C7764]/20"
-      >
-        <div className="gsap-fade-up flex items-center gap-4 mb-10">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-[#D9C6B0] font-bold">
-            02 / Peer-Reviewed Research
-          </span>
-          <div className="flex-1 h-px bg-[#8C7764]/30" />
-        </div>
-
-        <div className="gsap-fade-up p-8 md:p-12 rounded-2xl border border-[#8C7764]/35 bg-[#151210]/95 backdrop-blur-md relative overflow-hidden shadow-2xl">
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-8 border-b border-[#8C7764]/20">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#BFAC95]/15 border border-[#BFAC95]/35 text-[#f0e1cf] text-xs sm:text-sm font-mono uppercase tracking-wider font-semibold">
-                <BookOpen className="w-4 h-4 text-[#BFAC95]" />
-                <span>AILRIC 2026 Colloquium &bull; University of San Carlos, Cebu</span>
-              </div>
-              <h3 className="font-serif text-3xl sm:text-4xl font-bold text-[#f7f2ec] tracking-tight leading-tight">
-                Word-Level Language Identification in{' '}
-                <em className="italic font-normal text-[#D9C6B0]">Code-Switched Filipino-English</em> Documents
-              </h3>
-              <p className="font-mono text-xs sm:text-sm text-[#D9C6B0] font-semibold">
-                Lead Author &amp; Presenter &bull; AI, Language, and Robotics Industry Colloquium (Aug 2026)
-              </p>
-            </div>
-
-            <div className="shrink-0 md:text-right">
-              <span className="font-mono text-xs uppercase tracking-wider text-[#D9CEC5]/65 block">Evaluation Corpus</span>
-              <span className="font-serif text-2xl font-bold text-[#D9C6B0]">COHFIE (42K+ tokens)</span>
-            </div>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-10 text-base leading-relaxed text-[#e6dcd2]">
-            <div className="space-y-3">
-              <h4 className="font-serif text-xl font-bold text-[#f7f2ec] flex items-center gap-2.5">
-                <Sparkles className="w-5 h-5 text-[#BFAC95]" />
-                The Core Problem
-              </h4>
-              <p>
-                Informal discourse in the Philippines relies on dense, non-linear code-switching
-                (intersentential, intrasentential, and intra-word hybrid morphology). Conventional linear
-                classifiers (like Logistic Regression) sum up independent n-gram weights and systematically
-                fail on hybrid loanwords such as <code className="text-[#f0e1cf] bg-[#1f1a17] px-1.5 py-0.5 rounded font-mono font-semibold">&ldquo;nag-coffee&rdquo;</code> or{' '}
-                <code className="text-[#f0e1cf] bg-[#1f1a17] px-1.5 py-0.5 rounded font-mono font-semibold">&ldquo;maghaircut&rdquo;</code> because English character
-                sub-clusters outweigh Tagalog prefix markers.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <h4 className="font-serif text-xl font-bold text-[#f7f2ec] flex items-center gap-2.5">
-                <Cpu className="w-5 h-5 text-[#BFAC95]" />
-                The Architectural Solution
-              </h4>
-              <p>
-                We engineered an end-to-end token classification pipeline using Random Forest and SVM
-                architectures. By prioritizing rule-based decision trees with sub-word character n-grams, Tagalog
-                affix extraction (prefixes, infixes, suffixes, reduplication), and sequential context, the model
-                learns hierarchical logic gates rather than naive linear sums, drastically reducing cross-language
-                homograph errors.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-8 pt-6 border-t border-[#8C7764]/20 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-2.5 text-xs sm:text-sm font-mono">
-              <span className="px-3 py-1.5 rounded bg-[#0e0c0b] border border-[#8C7764]/35 text-[#f7f2ec]">
-                Random Forest
-              </span>
-              <span className="px-3 py-1.5 rounded bg-[#0e0c0b] border border-[#8C7764]/35 text-[#f7f2ec]">
-                Support Vector Machine
-              </span>
-              <span className="px-3 py-1.5 rounded bg-[#0e0c0b] border border-[#8C7764]/35 text-[#f7f2ec]">
-                Sub-Word N-Grams
-              </span>
-              <span className="px-3 py-1.5 rounded bg-[#0e0c0b] border border-[#8C7764]/35 text-[#f7f2ec]">
-                Tagalog Affixes
-              </span>
-            </div>
-
-            <a
-              href="#demo"
-              className="inline-flex items-center gap-1.5 text-sm font-mono text-[#D9C6B0] hover:text-[#f7f2ec] font-semibold transition-colors"
-            >
-              <span>Test Model in Sandbox Below</span>
-              <ChevronRight className="w-4 h-4" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION III: FEATURED WORK — Playable Interactive Spotlights */}
+      {/* SECTION I: FEATURED WORK — Playable Interactive Spotlights */}
       <section
         id="work"
-        className="gsap-section relative z-10 py-28 px-6 md:px-12 max-w-6xl mx-auto border-t border-[#8C7764]/20"
+        className="gsap-section relative z-10 py-16 md:py-20 px-6 md:px-12 max-w-6xl mx-auto border-t border-mocha/20"
       >
-        <div className="gsap-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-12">
+        <div className="gsap-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
           <div className="flex items-center gap-4">
-            <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-[#D9C6B0] font-bold">
-              03 / Selected Works &amp; Live Demos
+            <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-sand font-bold">
+              01 / Selected Works &amp; Live Demos
             </span>
-            <div className="w-16 h-px bg-[#8C7764]/30" />
+            <div className="w-16 h-px bg-mocha/30" />
           </div>
-          <span className="font-mono text-xs sm:text-sm text-[#BFAC95]">
+          <span className="font-mono text-xs sm:text-sm text-clay">
             ✦ Every telemetry widget below is interactive — try clicking &amp; dragging
           </span>
         </div>
@@ -716,22 +524,18 @@ export default function App() {
         {/* Feature Spotlight 1: Manong-Aide */}
         <div id="spotlight-manong" className="gsap-spotlight mb-12 scroll-mt-28">
           <AnimatedFeatureSpotlight
-            preheaderIcon={<Smartphone className="h-4 w-4 text-[#BFAC95]" />}
+            preheaderIcon={<Smartphone className="h-4 w-4 text-clay" />}
             preheaderText="Hybrid Mobile & PWA • Multi-Team Production App"
             heading={
               <>
-                Manong-Aide — <em className="italic font-normal text-[#D9C6B0]">On-Demand Condo Services</em>
+                Manong-Aide — <em className="italic font-normal text-sand">On-Demand Condo Services</em>
               </>
             }
             description="Cross-platform service-provider app (iOS, Android & PWA) for Manong, an on-demand condominium marketplace built across a 4-team ecosystem. Engineered end-to-end booking lifecycles, adaptive background GPS tracking with OSRM road-distance sorting, Capacitor Camera billing uploads with magic-byte validation, and Supabase Realtime chat & support ticketing protected by strict PostgreSQL RLS."
             buttonText="Inspect GitHub Repo"
-            buttonProps={{
-              onClick: () => window.open('https://github.com/PieIsSpy/Manong-Aide', '_blank'),
-            }}
+            buttonHref="https://github.com/PieIsSpy/Manong-Aide"
             secondaryButtonText="Visit manongph.com"
-            secondaryButtonProps={{
-              onClick: () => window.open('https://www.manongph.com', '_blank'),
-            }}
+            secondaryButtonHref="https://www.manongph.com"
             renderVisual={<ManongAideWidget />}
           />
         </div>
@@ -739,18 +543,16 @@ export default function App() {
         {/* Feature Spotlight 2: FYI Student Dashboard */}
         <div id="spotlight-fyi" className="gsap-spotlight mb-12 scroll-mt-28">
           <AnimatedFeatureSpotlight
-            preheaderIcon={<Cpu className="h-4 w-4 text-[#BFAC95]" />}
+            preheaderIcon={<Cpu className="h-4 w-4 text-clay" />}
             preheaderText="Full-Stack Machine Learning • DLSU Manila"
             heading={
               <>
-                Predict Workload &amp; <em className="italic font-normal text-[#D9C6B0]">Forecast Grades</em>
+                Predict Workload &amp; <em className="italic font-normal text-sand">Forecast Grades</em>
               </>
             }
             description="FYI is an intelligent academic dashboard built for CS students. Powered by Scikit-Learn Random Forest Regressors tuned with GridSearchCV (5-Fold CV), it forecasts completion hours (R² = 0.68) and grade outcomes (MAE = 0.3 GPA) through automated MySQL relational schemas and a snappy React interface."
             buttonText="Inspect FYI Repository"
-            buttonProps={{
-              onClick: () => window.open('https://github.com/lraaak/fyi-student-dashboard', '_blank'),
-            }}
+            buttonHref="https://github.com/lraaak/fyi-student-dashboard"
             renderVisual={<FYIPredictorWidget />}
           />
         </div>
@@ -758,74 +560,67 @@ export default function App() {
         {/* Feature Spotlight 3: VGC Decision Lab */}
         <div id="spotlight-vgc" className="gsap-spotlight mb-12 scroll-mt-28">
           <AnimatedFeatureSpotlight
-            preheaderIcon={<Flame className="h-4 w-4 text-[#BFAC95]" />}
+            preheaderIcon={<Flame className="h-4 w-4 text-clay" />}
             preheaderText="Game-Theory Solver & AlphaZero RL • Pure TypeScript"
             heading={
               <>
-                VGC Decision Lab — <em className="italic font-normal text-[#D9C6B0]">Nash LP &amp; Entity-NNUE</em>
+                VGC Decision Lab — <em className="italic font-normal text-sand">Nash LP &amp; Entity-NNUE</em>
               </>
             }
             description="Simultaneous-move game-theory solver, AlphaZero PUCT-MCTS reinforcement learning engine, and interactive decision visualizer built in ~20,600 lines of pure TypeScript & React (zero Python/PyTorch dependencies). Solves 8×8 zero-sum Nash equilibria via Linear Programming, evaluates 90 6v6 Team Preview plans in <200ms, and runs a Stockfish-style Sparse Entity-NNUE trained on 602 high-Elo replays and 2,000+ MCTS self-play games."
             buttonText="Launch Live Lab"
-            buttonProps={{
-              onClick: () => window.open('https://vgc-decision-lab.onrender.com/', '_blank'),
-            }}
+            buttonHref="https://vgc-decision-lab.onrender.com/"
             secondaryButtonText="Inspect GitHub"
-            secondaryButtonProps={{
-              onClick: () => window.open('https://github.com/lraaak/vgc-decision-lab', '_blank'),
-            }}
+            secondaryButtonHref="https://github.com/lraaak/vgc-decision-lab"
             renderVisual={<VgcNashWidget />}
           />
         </div>
 
         {/* Feature Spotlight 4: FabLab Management System */}
-        <div id="spotlight-fablab" className="gsap-spotlight mb-16 scroll-mt-28">
+        <div id="spotlight-fablab" className="gsap-spotlight mb-14 scroll-mt-28">
           <AnimatedFeatureSpotlight
-            preheaderIcon={<Layers className="h-4 w-4 text-[#BFAC95]" />}
+            preheaderIcon={<Layers className="h-4 w-4 text-clay" />}
             preheaderText="Production Enterprise System • Animo Labs DLSU"
             heading={
               <>
-                Role-Based Portals &amp; <em className="italic font-normal text-[#D9C6B0]">Automated Dispatch</em>
+                Role-Based Portals &amp; <em className="italic font-normal text-sand">Automated Dispatch</em>
               </>
             }
             description="Developed for DLSU Animo Labs, featuring segregated Maker, Client, and Administrator security roles. Automates digital machine reservation queues, tracks equipment operational status, dispatches automated Python email microservices synced with Google Apps Script, and validates reliability with Playwright E2E suites."
             buttonText="Launch Live App"
-            buttonProps={{
-              onClick: () =>
-                window.open('https://fab-lab-attendance-management-syste.vercel.app/', '_blank'),
-            }}
+            buttonHref="https://fab-lab-attendance-management-syste.vercel.app/"
             renderVisual={<FabLabWidget />}
           />
         </div>
 
         {/* Additional Project Archive Grid */}
-        <div className="pt-10 border-t border-[#8C7764]/25">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
-            <h4 className="font-serif text-2xl sm:text-3xl font-bold text-[#f7f2ec]">
+        <div className="pt-10 border-t border-mocha/25">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
+            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-cream">
               Additional Repository Archives
-            </h4>
+            </h3>
             <a
               href="https://github.com/lraaak"
               target="_blank"
-              rel="noreferrer"
-              className="text-sm font-mono text-[#D9C6B0] hover:text-[#f7f2ec] font-semibold flex items-center gap-1 transition-colors"
+              rel="noopener noreferrer"
+              className="text-sm font-mono text-sand hover:text-cream font-semibold flex items-center gap-1 transition-colors"
             >
               <span>Explore all on GitHub</span>
               <ChevronRight className="w-4 h-4" />
             </a>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {additionalProjects.map((proj) => (
               <div
                 key={proj.id}
-                className="p-7 rounded-xl border border-[#8C7764]/30 bg-[#151210]/85 hover:border-[#BFAC95]/60 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between shadow-lg"
+                className="p-7 rounded-xl border border-mocha/30 bg-surface/85 hover:border-clay/60 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between shadow-lg"
               >
                 <div>
-                  <div className="font-mono text-sm text-[#BFAC95] font-bold mb-2">{proj.num}</div>
-                  <h5 className="font-serif text-xl font-bold text-[#f7f2ec] mb-1.5 leading-snug">{proj.title}</h5>
-                  <p className="font-mono text-xs sm:text-sm text-[#D9C6B0]/80 mb-3.5">{proj.subtitle}</p>
-                  <p className="text-sm sm:text-base text-[#e2d7cc]/85 leading-relaxed font-sans mb-5">
+                  <div className="font-mono text-sm text-clay font-bold mb-2">{proj.num}</div>
+                  <h4 className="font-serif text-xl font-bold text-cream mb-1.5 leading-snug">{proj.title}</h4>
+                  <p className="font-mono text-xs sm:text-sm text-sand mb-3.5">{proj.subtitle}</p>
+                  <p className="text-sm sm:text-base text-linen leading-relaxed font-sans mb-5">
                     {proj.description}
                   </p>
                 </div>
@@ -833,7 +628,7 @@ export default function App() {
                 <div>
                   <div className="flex flex-wrap gap-2 mb-5">
                     {proj.tags.map((t) => (
-                      <span key={t} className="px-2.5 py-1 rounded text-xs font-mono bg-[#0e0c0b] text-[#e2d7cc]/85 border border-[#8C7764]/30">
+                      <span key={t} className="px-2.5 py-1 rounded text-xs font-mono bg-canvas text-linen border border-mocha/30">
                         {t}
                       </span>
                     ))}
@@ -842,8 +637,8 @@ export default function App() {
                     <a
                       href={proj.github}
                       target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-mono text-[#D9C6B0] hover:text-[#f7f2ec] font-semibold transition-colors"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-sm font-mono text-sand hover:text-cream font-semibold transition-colors"
                     >
                       <GithubIcon className="w-4 h-4" />
                       <span>View Source</span>
@@ -857,102 +652,299 @@ export default function App() {
         </div>
       </section>
 
-      {/* SECTION IV: INTERACTIVE SANDBOX DEMO */}
+      {/* SECTION II: PEER-REVIEWED RESEARCH & EMBEDDED PINOYBOT SANDBOX */}
       <section
-        id="demo"
-        className="gsap-section relative z-10 py-28 px-6 md:px-12 max-w-6xl mx-auto border-t border-[#8C7764]/20"
+        id="research"
+        className="gsap-section relative z-10 py-20 md:py-24 px-6 md:px-12 max-w-6xl mx-auto border-t border-mocha/20"
       >
         <div className="gsap-fade-up flex items-center gap-4 mb-10">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-[#D9C6B0] font-bold">
-            04 / Interactive Experiment
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-sand font-bold">
+            02 / Peer-Reviewed Research &amp; Live Lab
           </span>
-          <div className="flex-1 h-px bg-[#8C7764]/30" />
+          <div className="flex-1 h-px bg-mocha/30" />
         </div>
 
-        <div className="gsap-fade-up mb-8 space-y-3">
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#f7f2ec] tracking-tight">
-            Live Token Classification <em className="italic font-normal text-[#D9C6B0]">Playground</em>
-          </h2>
-          <p className="text-base sm:text-lg font-sans text-[#e6dcd2]/90 max-w-3xl leading-relaxed">
-            Test an interactive client-side preview of the PinoyBot language identification logic.
-            Please note this browser sandbox is a simplified simulation for demonstration purposes and
-            is not 100% accurate; the complete peer-reviewed machine learning model runs in Python with
-            Random Forest cross-validated across 42,000+ COHFIE corpus tokens.
-          </p>
+        <div className="gsap-fade-up p-8 md:p-12 rounded-2xl border border-mocha/35 bg-surface/95 backdrop-blur-md relative overflow-hidden shadow-2xl">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-8 border-b border-mocha/20">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-clay/15 border border-clay/35 text-parchment text-xs sm:text-sm font-mono uppercase tracking-wider font-semibold">
+                <BookOpen className="w-4 h-4 text-clay" />
+                <span>AILRIC 2026 Colloquium &bull; University of San Carlos, Cebu</span>
+              </div>
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-cream tracking-tight leading-tight">
+                Word-Level Language Identification in{' '}
+                <em className="italic font-normal text-sand">Code-Switched Filipino-English</em> Documents
+              </h2>
+              <p className="font-mono text-xs sm:text-sm text-sand font-semibold">
+                Lead Author &amp; Presenter &bull; AI, Language, and Robotics Industry Colloquium (Aug 2026)
+              </p>
+            </div>
+
+            <div className="shrink-0 md:text-right">
+              <span className="font-mono text-xs uppercase tracking-wider text-hush block">Evaluation Corpus</span>
+              <span className="font-serif text-2xl font-bold text-sand">COHFIE (42K+ tokens)</span>
+            </div>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-10 text-base leading-relaxed text-parchment">
+            <div className="space-y-3">
+              <h3 className="font-serif text-xl font-bold text-cream flex items-center gap-2.5">
+                <Sparkles className="w-5 h-5 text-clay" />
+                The Core Problem
+              </h3>
+              <p>
+                Informal discourse in the Philippines relies on dense, non-linear code-switching
+                (intersentential, intrasentential, and intra-word hybrid morphology). Conventional linear
+                classifiers (like Logistic Regression) sum up independent n-gram weights and systematically
+                fail on hybrid loanwords such as <code className="text-parchment bg-raised px-1.5 py-0.5 rounded font-mono font-semibold">&ldquo;nag-coffee&rdquo;</code> or{' '}
+                <code className="text-parchment bg-raised px-1.5 py-0.5 rounded font-mono font-semibold">&ldquo;maghaircut&rdquo;</code> because English character
+                sub-clusters outweigh Tagalog prefix markers.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="font-serif text-xl font-bold text-cream flex items-center gap-2.5">
+                <Cpu className="w-5 h-5 text-clay" />
+                The Architectural Solution
+              </h3>
+              <p>
+                We engineered an end-to-end token classification pipeline using Random Forest and SVM
+                architectures. By prioritizing rule-based decision trees with sub-word character n-grams, Tagalog
+                affix extraction (prefixes, infixes, suffixes, reduplication), and sequential context, the model
+                learns hierarchical logic gates rather than naive linear sums, drastically reducing cross-language
+                homograph errors.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8 pt-6 border-t border-mocha/20 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap gap-2.5 text-xs sm:text-sm font-mono">
+              <span className="px-3 py-1.5 rounded bg-canvas border border-mocha/35 text-cream">
+                Random Forest
+              </span>
+              <span className="px-3 py-1.5 rounded bg-canvas border border-mocha/35 text-cream">
+                Support Vector Machine
+              </span>
+              <span className="px-3 py-1.5 rounded bg-canvas border border-mocha/35 text-cream">
+                Sub-Word N-Grams
+              </span>
+              <span className="px-3 py-1.5 rounded bg-canvas border border-mocha/35 text-cream">
+                Tagalog Affixes
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-5">
+              <a
+                href="https://github.com/lraaak/pinoybot"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-mono text-linen hover:text-cream font-semibold transition-colors"
+              >
+                <GithubIcon className="w-4 h-4 text-clay" />
+                <span>PinoyBot Repo</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+              </a>
+
+              <a
+                href="#demo"
+                className="inline-flex items-center gap-1.5 text-sm font-mono text-sand hover:text-cream font-semibold transition-colors"
+              >
+                <span>Try Live Sandbox Below</span>
+                <ChevronRight className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
         </div>
 
-        <div className="gsap-fade-up">
-          <PinoyBotDemo />
+        {/* Embedded PinoyBot Live Playground */}
+        <div id="demo" className="mt-12 pt-10 border-t border-mocha/20 scroll-mt-24">
+          <div className="gsap-fade-up mb-8 space-y-3">
+            <h3 className="font-serif text-3xl sm:text-4xl font-bold text-cream tracking-tight">
+              Live Token Classification <em className="italic font-normal text-sand">Playground</em>
+            </h3>
+            <p className="text-base sm:text-lg font-sans text-linen max-w-3xl leading-relaxed">
+              Test an interactive client-side preview of the PinoyBot language identification logic.
+              Please note this browser sandbox is a simplified simulation for demonstration purposes and
+              is not 100% accurate; the complete peer-reviewed machine learning model runs in Python with
+              Random Forest cross-validated across 42,000+ COHFIE corpus tokens.
+            </p>
+          </div>
+
+          <div className="gsap-fade-up">
+            <PinoyBotDemo />
+          </div>
         </div>
       </section>
 
-      {/* SECTION V: INTERACTIVE TECHNICAL ARSENAL (Click skills to cross-link projects) */}
+      {/* SECTION III: ABOUT — Smoothly Integrated 3D Tilt Photo & Key Highlights */}
+      <section
+        id="about"
+        className="gsap-section relative z-10 py-20 md:py-24 px-6 md:px-12 max-w-6xl mx-auto border-t border-mocha/20"
+      >
+        <div className="gsap-fade-up flex items-center gap-4 mb-10">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-sand font-bold">
+            03 / Profile
+          </span>
+          <div className="flex-1 h-px bg-mocha/30" />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
+          {/* Left Column: 3D Tilt Framed Archival Photo + Quick Meta */}
+          <div className="gsap-fade-up md:col-span-5 space-y-5">
+            <div
+              onMouseMove={handlePortraitMove}
+              onMouseLeave={() => setPortraitTilt({ rx: 0, ry: 0 })}
+              style={{
+                transform: `perspective(900px) rotateX(${portraitTilt.rx}deg) rotateY(${portraitTilt.ry}deg)`,
+                transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+              className="relative group rounded-2xl overflow-hidden border border-mocha/45 hover:border-sand/70 bg-surface shadow-2xl will-change-transform"
+            >
+              <img
+                src="./karl.jpg"
+                alt="Karl Matthew T. Divinagracia"
+                width={480}
+                height={600}
+                loading="lazy"
+                className="w-full h-auto aspect-[4/5] object-cover object-top filter contrast-[1.03] brightness-[0.98] transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-canvas via-transparent to-transparent opacity-85" />
+
+              <div className="absolute bottom-0 left-0 right-0 p-6 text-left">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-clay/20 border border-clay/45 text-parchment text-xs font-mono uppercase tracking-wider font-semibold mb-2.5 backdrop-blur-md">
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  De La Salle University
+                </span>
+                <p className="font-serif text-xl sm:text-2xl font-bold text-cream leading-snug">
+                  Karl Matthew T. Divinagracia
+                </p>
+                <p className="font-mono text-xs sm:text-sm text-sand flex items-center gap-1.5 mt-1">
+                  <MapPin className="w-3.5 h-3.5" />
+                  Manila, Philippines
+                </p>
+              </div>
+            </div>
+
+            {/* Coursework snippet card */}
+            <div className="p-6 rounded-xl border border-mocha/30 bg-surface/90 backdrop-blur-sm space-y-2.5 shadow-xl text-left">
+              <span className="font-mono text-xs uppercase tracking-widest text-sand font-bold block">
+                Coursework Foundations
+              </span>
+              <p className="text-sm font-mono leading-relaxed text-linen">
+                Algorithms &bull; Data Structures &bull; Machine Learning &bull; Database Systems &bull; Software
+                Development &bull; Distributed Systems
+              </p>
+            </div>
+          </div>
+
+          {/* Right Column: Bio Narrative & Key Highlights */}
+          <div className="gsap-fade-up md:col-span-7 space-y-7 text-left">
+            <h2 className="font-serif text-4xl sm:text-5xl text-cream tracking-tight leading-[1.12] font-bold">
+              Engineering <em className="italic font-normal text-sand">rigorous software</em>, scalable architectures, and{' '}
+              <em className="italic font-normal text-sand">intelligent systems</em>.
+            </h2>
+            <p className="text-base sm:text-lg leading-relaxed text-parchment font-sans">
+              I am a Computer Science undergraduate majoring in Software Technology at{' '}
+              <strong className="text-cream font-semibold">De La Salle University - Manila</strong> (Expected 2028), where I maintain First Dean&apos;s Honors with a{' '}
+              <strong className="text-sand font-mono font-bold">3.82 GWA</strong>.
+            </p>
+            <p className="text-base sm:text-lg leading-relaxed text-parchment font-sans">
+              My work converges at the intersection of natural language processing, machine learning
+              heuristics, and production-grade full-stack systems. Whether presenting peer-reviewed token
+              classification research at national colloquiums, building full-scale mobile &amp; facility
+              management platforms, or writing pure-TypeScript AlphaZero RL engines, I focus on clean software
+              craftsmanship and empirical problem-solving.
+            </p>
+
+            {/* Key Highlights Grid */}
+            <div className="p-7 rounded-xl border border-mocha/35 bg-surface/90 backdrop-blur-sm space-y-5 shadow-xl">
+              <div className="flex items-center justify-between pb-3.5 border-b border-mocha/20">
+                <span className="font-mono text-xs sm:text-sm uppercase tracking-widest text-sand font-bold">
+                  Key Highlights
+                </span>
+                <Award className="w-5 h-5 text-clay" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-6 text-left">
+                <div>
+                  <div className="font-serif text-3xl sm:text-4xl font-bold text-cream">3.82</div>
+                  <div className="font-mono text-xs text-linen uppercase tracking-wider mt-1">
+                    Cumulative GWA (DLSU)
+                  </div>
+                </div>
+
+                <div>
+                  <div className="font-serif text-3xl sm:text-4xl font-bold text-sand">1st</div>
+                  <div className="font-mono text-xs text-linen uppercase tracking-wider mt-1">
+                    Dean&apos;s Honor Lister
+                  </div>
+                </div>
+
+                <div>
+                  <div className="font-serif text-3xl sm:text-4xl font-bold text-cream">42,000+</div>
+                  <div className="font-mono text-xs text-linen uppercase tracking-wider mt-1">
+                    Tokens in Research Corpus
+                  </div>
+                </div>
+
+                <div>
+                  <div className="font-serif text-3xl sm:text-4xl font-bold text-sand">Top 3</div>
+                  <div className="font-mono text-xs text-linen uppercase tracking-wider mt-1">
+                    STEM Capstone (DLSZ)
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center gap-4">
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-clay hover:bg-sand text-canvas text-sm font-mono uppercase tracking-wider font-bold transition-all active:scale-95 shadow-md shadow-clay/15"
+              >
+                <span>Initiate Contact</span>
+                <ChevronRight className="w-4 h-4" />
+              </a>
+              <a
+                href="https://github.com/lraaak"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-mocha/45 bg-surface hover:border-clay text-sm font-mono text-cream transition-colors shadow-sm"
+              >
+                <GithubIcon className="w-4 h-4 text-clay" />
+                <span>github.com/lraaak</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION IV: INTERACTIVE TECHNICAL ARSENAL (Click skills to cross-link projects) */}
       <section
         id="arsenal"
-        className="gsap-section relative z-10 py-28 px-6 md:px-12 max-w-6xl mx-auto border-t border-[#8C7764]/20"
+        className="gsap-section relative z-10 py-20 md:py-24 px-6 md:px-12 max-w-6xl mx-auto border-t border-mocha/20"
       >
         <div className="gsap-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div className="flex items-center gap-4">
-            <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-[#D9C6B0] font-bold">
-              05 / Technical Arsenal
+            <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-sand font-bold">
+              04 / Technical Arsenal
             </span>
-            <div className="w-16 h-px bg-[#8C7764]/30" />
+            <div className="w-16 h-px bg-mocha/30" />
           </div>
-          <span className="font-mono text-xs sm:text-sm text-[#BFAC95]">
-            Click a highlighted skill to see where I shipped it
+          <span className="font-mono text-xs sm:text-sm text-clay">
+            Select any numbered skill to jump to the projects it powers
           </span>
         </div>
-
-        {/* Live Skill-to-Project Cross-Reference Banner */}
-        {selectedSkill && (
-          <div className="mb-6 p-5 rounded-xl border border-[#BFAC95]/50 bg-[#1c1815] flex flex-wrap items-center justify-between gap-4 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
-            <div className="space-y-1.5 text-left">
-              <div className="font-mono text-xs uppercase tracking-wider text-[#BFAC95]">
-                Projects powered by <strong className="text-[#f7f2ec]">{selectedSkill}</strong>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {skillMatches.length > 0 ? (
-                  skillMatches.map((m) => (
-                    <button
-                      key={m.name}
-                      type="button"
-                      onClick={() =>
-                        document.getElementById(m.targetId)?.scrollIntoView({ behavior: 'smooth' })
-                      }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#BFAC95] hover:bg-[#D9C6B0] text-[#0e0c0b] font-mono text-xs font-bold transition-colors"
-                    >
-                      <span>{m.name}</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  ))
-                ) : (
-                  <span className="font-mono text-xs text-[#D9CEC5]/75">
-                    Core foundation across coursework, labs, and prototypes.
-                  </span>
-                )}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSelectedSkill(null)}
-              aria-label="Clear skill filter"
-              className="p-1.5 rounded-lg hover:bg-[#2a231e] text-[#D9CEC5]/70 hover:text-[#f7f2ec]"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
 
         <div className="gsap-fade-up grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
               title: 'Languages',
-              icon: <Code2 className="w-5 h-5" />,
+              icon: <Code2 className="w-5 h-5" aria-hidden="true" />,
               skills: ['Python', 'TypeScript', 'JavaScript', 'Java', 'C', 'SQL', 'Kotlin'],
             },
             {
               title: 'Machine Learning & Data',
-              icon: <Cpu className="w-5 h-5" />,
+              icon: <Cpu className="w-5 h-5" aria-hidden="true" />,
               skills: [
                 'Scikit-learn',
                 'PyTorch',
@@ -966,7 +958,7 @@ export default function App() {
             },
             {
               title: 'Web & Backend',
-              icon: <Layers className="w-5 h-5" />,
+              icon: <Layers className="w-5 h-5" aria-hidden="true" />,
               skills: [
                 'React',
                 'Capacitor (iOS/Android)',
@@ -981,12 +973,12 @@ export default function App() {
             },
             {
               title: 'Databases',
-              icon: <Database className="w-5 h-5" />,
+              icon: <Database className="w-5 h-5" aria-hidden="true" />,
               skills: ['MySQL', 'PostgreSQL & PL/pgSQL', 'Row-Level Security (RLS)', 'MongoDB'],
             },
             {
               title: 'Platforms & Testing',
-              icon: <Compass className="w-5 h-5" />,
+              icon: <Compass className="w-5 h-5" aria-hidden="true" />,
               skills: [
                 'Git / GitHub',
                 'Jest',
@@ -999,7 +991,7 @@ export default function App() {
             },
             {
               title: 'Methodologies',
-              icon: <Sparkles className="w-5 h-5" />,
+              icon: <Sparkles className="w-5 h-5" aria-hidden="true" />,
               skills: [
                 'Figma UI/UX',
                 'Prototyping',
@@ -1009,75 +1001,137 @@ export default function App() {
                 'Colloquium Presentations',
               ],
             },
-          ].map((group) => (
-            <div
-              key={group.title}
-              className="p-7 rounded-xl border border-[#8C7764]/30 bg-[#151210]/90 hover:border-[#BFAC95]/50 transition-colors space-y-4 shadow-xl text-left"
-            >
-              <div className="flex items-center gap-2.5 text-[#D9C6B0]">
-                {group.icon}
-                <h3 className="font-mono text-sm uppercase tracking-widest font-bold">{group.title}</h3>
+          ].map((group) => {
+            const activeSkillInGroup =
+              selectedSkill && group.skills.includes(selectedSkill) ? selectedSkill : null;
+            const groupMatches = activeSkillInGroup
+              ? SKILL_PROJECT_MAP[activeSkillInGroup] || []
+              : [];
+
+            return (
+              <div
+                key={group.title}
+                className="p-7 rounded-xl border border-mocha/30 bg-surface/90 hover:border-clay/50 transition-colors space-y-4 shadow-xl text-left flex flex-col justify-between"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2.5 text-sand">
+                    {group.icon}
+                    <h3 className="font-mono text-sm uppercase tracking-widest font-bold">{group.title}</h3>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {group.skills.map((skill) => {
+                      const matches = SKILL_PROJECT_MAP[skill];
+                      const isSelected = selectedSkill === skill;
+
+                      if (!matches) {
+                        return (
+                          <span
+                            key={skill}
+                            className="px-3 py-1.5 rounded text-sm font-mono bg-canvas/70 border border-mocha/20 text-hush"
+                          >
+                            {skill}
+                          </span>
+                        );
+                      }
+
+                      return (
+                        <button
+                          key={skill}
+                          type="button"
+                          aria-expanded={isSelected}
+                          onClick={() => setSelectedSkill(isSelected ? null : skill)}
+                          className={`min-h-[38px] px-3 py-1.5 rounded text-sm font-mono border transition-all inline-flex items-center gap-1.5 ${
+                            isSelected
+                              ? 'bg-clay text-canvas border-sand font-bold'
+                              : 'bg-canvas border-clay/45 text-cream hover:border-sand hover:bg-raised cursor-pointer'
+                          }`}
+                        >
+                          <span>{skill}</span>
+                          <span
+                            className={`text-xs ${
+                              isSelected ? 'text-canvas/80' : 'text-clay'
+                            }`}
+                          >
+                            &middot; {matches.length}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Inline Project Matches (always visible inside the tapped card) */}
+                {activeSkillInGroup && groupMatches.length > 0 && (
+                  <div className="pt-4 mt-2 border-t border-mocha/25 space-y-2.5 animate-in fade-in duration-150">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs uppercase tracking-wider text-clay">
+                        Shipped with <strong className="text-cream">{activeSkillInGroup}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSkill(null)}
+                        aria-label="Close skill matches"
+                        className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded hover:bg-raised2 text-hush hover:text-cream"
+                      >
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {groupMatches.map((m) => (
+                        <button
+                          key={m.name}
+                          type="button"
+                          onClick={() =>
+                            document.getElementById(m.targetId)?.scrollIntoView({ behavior: 'smooth' })
+                          }
+                          className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-clay hover:bg-sand text-canvas font-mono text-xs font-bold transition-colors text-left"
+                        >
+                          <span>{m.name}</span>
+                          <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="flex flex-wrap gap-2">
-                {group.skills.map((skill) => {
-                  const hasLinks = Boolean(SKILL_PROJECT_MAP[skill]);
-                  const isSelected = selectedSkill === skill;
-                  return (
-                    <button
-                      key={skill}
-                      type="button"
-                      onClick={() => setSelectedSkill(isSelected ? null : skill)}
-                      className={`px-3 py-1.5 rounded text-sm font-mono border transition-all ${
-                        isSelected
-                          ? 'bg-[#BFAC95] text-[#0e0c0b] border-[#D9C6B0] font-bold scale-105'
-                          : hasLinks
-                            ? 'bg-[#0e0c0b] border-[#BFAC95]/45 text-[#f7f2ec] hover:border-[#D9C6B0] hover:bg-[#1f1a17] cursor-pointer'
-                            : 'bg-[#0e0c0b] border-[#8C7764]/25 text-[#e2d7cc]/80 hover:border-[#8C7764]/50 cursor-pointer'
-                      }`}
-                    >
-                      {skill}
-                      {hasLinks && !isSelected ? (
-                        <span className="ml-1.5 text-[10px] text-[#BFAC95]">•</span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
-      {/* SECTION VI: TRANSMISSIONS & CONTACT */}
+      {/* SECTION V: TRANSMISSIONS & CONTACT */}
       <section
         id="contact"
-        className="gsap-section relative z-10 py-28 px-6 md:px-12 max-w-6xl mx-auto border-t border-[#8C7764]/20"
+        className="gsap-section relative z-10 py-20 md:py-24 px-6 md:px-12 max-w-6xl mx-auto border-t border-mocha/20"
       >
         <div className="gsap-fade-up flex items-center gap-4 mb-10">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-[#D9C6B0] font-bold">
-            06 / Transmissions
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-sand font-bold">
+            05 / Transmissions
           </span>
-          <div className="flex-1 h-px bg-[#8C7764]/30" />
+          <div className="flex-1 h-px bg-mocha/30" />
         </div>
 
-        <div className="gsap-fade-up p-10 md:p-14 rounded-2xl border border-[#8C7764]/40 bg-[#151210]/95 text-center space-y-7 shadow-2xl">
+        <div className="gsap-fade-up p-10 md:p-14 rounded-2xl border border-mocha/40 bg-surface/95 text-center space-y-7 shadow-2xl">
           <div className="flex justify-center mb-2">
             <img
               src="./karl.jpg"
               alt="Karl Divinagracia"
-              className="w-20 h-20 rounded-full object-cover object-top border-2 border-[#BFAC95] shadow-lg"
+              width={80}
+              height={80}
+              loading="lazy"
+              className="w-20 h-20 rounded-full object-cover object-top border-2 border-clay shadow-lg"
             />
           </div>
 
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.28em] text-[#D9C6B0] font-bold block">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.28em] text-sand font-bold block">
             Open For Collaborations, Engineering Roles &amp; Research Inquiries
           </span>
 
-          <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-[#f7f2ec] tracking-tight leading-tight">
-            Let&apos;s build <em className="italic font-normal text-[#D9C6B0]">intelligent systems</em> together.
+          <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-cream tracking-tight leading-tight">
+            Let&apos;s build <em className="italic font-normal text-sand">intelligent systems</em> together.
           </h2>
 
-          <p className="text-base sm:text-lg text-[#e6dcd2]/85 max-w-2xl mx-auto font-sans leading-relaxed">
+          <p className="text-base sm:text-lg text-linen max-w-2xl mx-auto font-sans leading-relaxed">
             Feel free to reach out directly via email, connect on LinkedIn, or inspect my open source
             laboratories on GitHub.
           </p>
@@ -1085,7 +1139,7 @@ export default function App() {
           <div className="pt-4 flex flex-wrap items-center justify-center gap-3.5">
             <a
               href="mailto:mtd28123@gmail.com"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-lg bg-[#BFAC95] hover:bg-[#D9C6B0] text-[#0e0c0b] font-mono text-sm uppercase tracking-wider font-bold transition-all active:scale-95 shadow-md shadow-[#BFAC95]/15"
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-lg bg-clay hover:bg-sand text-canvas font-mono text-sm uppercase tracking-wider font-bold transition-all active:scale-95 shadow-md shadow-clay/15"
             >
               <Mail className="w-4 h-4" />
               <span>mtd28123@gmail.com</span>
@@ -1094,16 +1148,16 @@ export default function App() {
             <button
               type="button"
               onClick={copyEmail}
-              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-lg border border-[#BFAC95]/45 bg-[#1c1815] hover:border-[#D9C6B0] text-[#f7f2ec] font-mono text-sm uppercase tracking-wider transition-all active:scale-95"
+              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-lg border border-clay/45 bg-raised hover:border-sand text-cream font-mono text-sm uppercase tracking-wider transition-all active:scale-95"
             >
               {emailCopied ? (
                 <>
-                  <Check className="w-4 h-4 text-[#86efac]" />
-                  <span className="text-[#86efac]">Copied!</span>
+                  <Check className="w-4 h-4 text-sage" />
+                  <span className="text-sage">Copied!</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4 text-[#BFAC95]" />
+                  <Copy className="w-4 h-4 text-clay" />
                   <span>Copy Email</span>
                 </>
               )}
@@ -1112,50 +1166,54 @@ export default function App() {
             <a
               href="https://drive.google.com/file/d/1zFwlgeaDxsgYstWLG66KwTGHv3hR-Bcm/view?usp=sharing"
               target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg border border-[#BFAC95]/50 bg-[#1c1815] hover:border-[#D9C6B0] text-[#f7f2ec] font-mono text-sm uppercase tracking-wider transition-colors shadow-sm"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg border border-clay/50 bg-raised hover:border-sand text-cream font-mono text-sm uppercase tracking-wider transition-colors shadow-sm"
             >
-              <FileDown className="w-4 h-4 text-[#BFAC95]" />
+              <FileDown className="w-4 h-4 text-clay" aria-hidden="true" />
               <span>View Resume</span>
             </a>
           </div>
 
-          <div className="pt-8 flex flex-wrap items-center justify-center gap-8 font-mono text-sm text-[#e2d7cc]/80">
+          <div className="pt-8 flex flex-wrap items-center justify-center gap-8 font-mono text-sm text-linen">
             <a
               href="https://github.com/lraaak"
               target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 hover:text-[#D9C6B0] transition-colors"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 hover:text-sand transition-colors"
             >
-              <GithubIcon className="w-4 h-4 text-[#BFAC95]" />
+              <GithubIcon className="w-4 h-4 text-clay" />
               <span>GitHub: @lraaak</span>
             </a>
 
             <a
               href="https://www.linkedin.com/in/karl-divinagracia"
               target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 hover:text-[#D9C6B0] transition-colors"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 hover:text-sand transition-colors"
             >
-              <LinkedinIcon className="w-4 h-4 text-[#BFAC95]" />
+              <LinkedinIcon className="w-4 h-4 text-clay" />
               <span>LinkedIn: karl-divinagracia</span>
             </a>
 
-            <span className="flex items-center gap-2">
-              <Phone className="w-4 h-4 text-[#BFAC95]" />
+            <a
+              href="tel:+639628139088"
+              className="flex items-center gap-2 hover:text-sand transition-colors"
+            >
+              <Phone className="w-4 h-4 text-clay" aria-hidden="true" />
               <span>+63 962 813 9088</span>
-            </span>
+            </a>
           </div>
         </div>
       </section>
+      </main>
 
       {/* FOOTER */}
-      <footer className="relative z-10 py-14 px-6 border-t border-[#8C7764]/20 text-center text-sm font-mono text-[#D9C6B0]/85 space-y-3">
-        <div className="text-2xl select-none text-[#D9C6B0]">☽</div>
+      <footer className="relative z-10 py-14 px-6 border-t border-mocha/20 text-center text-sm font-mono text-sand space-y-3">
+        <div className="text-2xl select-none text-sand">☽</div>
         <p className="tracking-[0.25em] uppercase font-semibold">
           Karl Matthew T. Divinagracia &bull; v. MMXXVI
         </p>
-        <p className="text-xs text-[#D9CEC5]/60">
+        <p className="text-xs text-hush">
           De La Salle University &bull; Software Technology &bull; First Dean&apos;s Honor Roll
         </p>
       </footer>

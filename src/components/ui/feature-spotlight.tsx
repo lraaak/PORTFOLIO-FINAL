@@ -1,6 +1,7 @@
 import * as React from 'react';
+import { ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button, type ButtonProps } from '@/components/ui/button';
+import { Button, buttonClasses, type ButtonProps } from '@/components/ui/button';
 
 export interface AnimatedFeatureSpotlightProps extends React.HTMLAttributes<HTMLElement> {
   preheaderIcon?: React.ReactNode;
@@ -8,8 +9,10 @@ export interface AnimatedFeatureSpotlightProps extends React.HTMLAttributes<HTML
   heading: React.ReactNode;
   description: string;
   buttonText: string;
+  buttonHref?: string;
   buttonProps?: ButtonProps;
   secondaryButtonText?: string;
+  secondaryButtonHref?: string;
   secondaryButtonProps?: ButtonProps;
   imageUrl?: string;
   imageAlt?: string;
@@ -25,8 +28,10 @@ const AnimatedFeatureSpotlight = React.forwardRef<HTMLElement, AnimatedFeatureSp
       heading,
       description,
       buttonText,
+      buttonHref,
       buttonProps,
       secondaryButtonText,
+      secondaryButtonHref,
       secondaryButtonProps,
       imageUrl,
       imageAlt = 'Feature illustration',
@@ -35,6 +40,7 @@ const AnimatedFeatureSpotlight = React.forwardRef<HTMLElement, AnimatedFeatureSp
     },
     ref
   ) => {
+    const headingId = React.useId();
     const [glowPos, setGlowPos] = React.useState<{ x: number; y: number; active: boolean }>({
       x: 50,
       y: 50,
@@ -55,15 +61,15 @@ const AnimatedFeatureSpotlight = React.forwardRef<HTMLElement, AnimatedFeatureSp
     };
 
     return (
-      <section
+      <article
         ref={ref}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         className={cn(
-          'relative w-full max-w-6xl mx-auto p-8 md:p-12 rounded-2xl bg-[#151210]/95 border border-[#8C7764]/35 hover:border-[#BFAC95]/60 transition-colors duration-300 overflow-hidden shadow-2xl backdrop-blur-md',
+          'relative w-full max-w-6xl mx-auto p-8 md:p-12 rounded-2xl bg-surface/95 border border-mocha/35 hover:border-clay/60 transition-colors duration-300 overflow-hidden shadow-2xl backdrop-blur-md',
           className
         )}
-        aria-labelledby="feature-spotlight-heading"
+        aria-labelledby={headingId}
         {...props}
       >
         {/* Interactive mouse-following warm sheen */}
@@ -72,34 +78,58 @@ const AnimatedFeatureSpotlight = React.forwardRef<HTMLElement, AnimatedFeatureSp
           className="pointer-events-none absolute -inset-px transition-opacity duration-300"
           style={{
             opacity: glowPos.active ? 1 : 0,
-            background: `radial-gradient(520px circle at ${glowPos.x}px ${glowPos.y}px, rgba(217, 198, 176, 0.09), transparent 55%)`,
+            background: `radial-gradient(520px circle at ${glowPos.x}px ${glowPos.y}px, rgb(var(--c-sand) / 0.07), transparent 55%)`,
           }}
         />
 
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           {/* Left Column: Animated Text Content */}
           <div className="flex flex-col space-y-6 text-center md:text-left items-center md:items-start">
-            <div className="flex items-center space-x-2 text-xs sm:text-sm font-mono uppercase tracking-[0.22em] text-[#D9C6B0] font-semibold animate-in fade-in slide-in-from-top-4 duration-700">
+            <div className="flex items-center space-x-2 text-xs sm:text-sm font-mono uppercase tracking-[0.22em] text-sand font-semibold animate-in fade-in slide-in-from-top-4 duration-700">
               {preheaderIcon}
               <span>{preheaderText}</span>
             </div>
             <h2
-              id="feature-spotlight-heading"
-              className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12] text-[#f7f2ec] animate-in fade-in slide-in-from-top-4 duration-700 delay-150"
+              id={headingId}
+              className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12] text-cream animate-in fade-in slide-in-from-top-4 duration-700 delay-150"
             >
               {heading}
             </h2>
-            <p className="text-base sm:text-lg text-[#e2d7cc]/90 leading-relaxed font-sans animate-in fade-in slide-in-from-top-4 duration-700 delay-300">
+            <p className="text-base sm:text-lg text-linen leading-relaxed font-sans animate-in fade-in slide-in-from-top-4 duration-700 delay-300">
               {description}
             </p>
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 animate-in fade-in slide-in-from-top-4 duration-700 delay-400">
-              <Button size="lg" {...buttonProps}>
-                {buttonText}
-              </Button>
-              {secondaryButtonText ? (
-                <Button size="lg" variant="outline" {...secondaryButtonProps}>
-                  {secondaryButtonText}
+              {buttonHref ? (
+                <a
+                  href={buttonHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClasses({ size: 'lg', variant: 'default' })}
+                >
+                  <span>{buttonText}</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
+                </a>
+              ) : (
+                <Button size="lg" {...buttonProps}>
+                  {buttonText}
                 </Button>
+              )}
+              {secondaryButtonText ? (
+                secondaryButtonHref ? (
+                  <a
+                    href={secondaryButtonHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonClasses({ size: 'lg', variant: 'outline' })}
+                  >
+                    <span>{secondaryButtonText}</span>
+                    <ExternalLink className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <Button size="lg" variant="outline" {...secondaryButtonProps}>
+                    {secondaryButtonText}
+                  </Button>
+                )
               ) : null}
             </div>
           </div>
@@ -114,12 +144,12 @@ const AnimatedFeatureSpotlight = React.forwardRef<HTMLElement, AnimatedFeatureSp
               <img
                 src={imageUrl}
                 alt={imageAlt}
-                className="w-full max-w-md object-contain animate-float rounded-xl border border-[#8C7764]/30 shadow-2xl"
+                className="w-full max-w-md object-contain animate-float rounded-xl border border-mocha/30 shadow-2xl"
               />
             ) : null}
           </div>
         </div>
-      </section>
+      </article>
     );
   }
 );

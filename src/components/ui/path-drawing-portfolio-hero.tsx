@@ -125,8 +125,8 @@ async function measureExactDashLength(svg: SVGSVGElement): Promise<number> {
  */
 function SvgPathDrawingTextAnimation({
   text,
-  fromColor = "#D9C6B0",
-  toColor = "#BFAC95",
+  fromColor = "#d6c1a8",
+  toColor = "#c4ad92",
   strokeWidth = 2.4,
   durationSec = 5.5,
   loop = true,
@@ -247,7 +247,7 @@ function SvgPathDrawingTextAnimation({
           strokeLinecap="round"
           fontSize={fontSize}
           fontWeight="700"
-          fontFamily='"Fraunces", "Playfair Display", Georgia, serif'
+          fontFamily='"Fraunces", Georgia, serif'
           letterSpacing="0.03em"
         >
           {display}
@@ -268,21 +268,24 @@ export type PathDrawingPortfolioHeroProps = {
   fromColor?: string;
   /** Gradient end color */
   toColor?: string;
-  /** Extra slot (for follow-up sections) */
+  /** Draw animation loop (defaults to false: draws once and settles) */
+  loop?: boolean;
+  /** Extra slot (for follow-up actions and editorial index) */
   children?: ReactNode;
   className?: string;
 };
 
 /**
- * Portfolio hero: path-drawn name on loop + soft entrance fade.
+ * Portfolio hero: path-drawn name (draws once and settles) + soft entrance fade.
  * Transparent background — place it over your own page backdrop.
  */
 export default function PathDrawingPortfolioHero({
   brand,
-  tagline = "Freelance Designer",
-  eyebrow = "Portfolio",
-  fromColor = "#D9C6B0",
-  toColor = "#BFAC95",
+  tagline,
+  eyebrow,
+  fromColor = "#d6c1a8",
+  toColor = "#c4ad92",
+  loop = false,
   children,
   className,
 }: PathDrawingPortfolioHeroProps) {
@@ -299,21 +302,21 @@ export default function PathDrawingPortfolioHero({
   const instant = Boolean(reduceMotion) || !ready;
 
   return (
-    <section
+    <div
       data-path-drawing-hero
       className={cn(
-        "relative flex min-h-[80vh] w-full flex-col items-center justify-center",
-        "bg-transparent text-[#f5efe8]",
+        "relative flex w-full flex-col items-center justify-center",
+        "bg-transparent text-cream",
         className,
       )}
     >
-      <div className="relative z-10 flex w-full max-w-6xl flex-col items-center px-6 pb-6 pt-16 text-center sm:px-10 sm:pb-8">
+      <div className="relative z-10 flex w-full max-w-5xl flex-col items-center px-2 pt-4 pb-2 text-center sm:px-6 sm:pt-6">
         {eyebrow ? (
           <motion.p
-            className="mb-4 text-xs sm:text-sm font-mono uppercase tracking-[0.35em] text-[#D9C6B0] sm:mb-6 font-semibold"
-            initial={instant ? false : { opacity: 0, y: 12 }}
+            className="mb-3 text-xs sm:text-sm font-mono uppercase tracking-[0.28em] text-hush sm:mb-4 font-medium"
+            initial={instant ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           >
             {eyebrow}
           </motion.p>
@@ -322,32 +325,32 @@ export default function PathDrawingPortfolioHero({
         <h1 className="sr-only">{name}</h1>
         <motion.div
           className="w-full"
-          initial={instant ? false : { opacity: 0, scale: 0.985 }}
+          initial={instant ? false : { opacity: 0, scale: 0.99 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
         >
           <SvgPathDrawingTextAnimation
             text={name}
             fromColor={fromColor}
             toColor={toColor}
-            className="w-full min-h-[180px] sm:min-h-[240px] md:min-h-[300px]"
+            className="w-full min-h-[88px] sm:min-h-[124px] md:min-h-[156px]"
             fontSize={name.length > 14 ? 86 : name.length > 8 ? 104 : 148}
             viewBoxWidth={name.length > 8 ? 1160 : 880}
-            viewBoxHeight={name.length > 8 ? 200 : 240}
-            strokeWidth={2.6}
-            durationSec={5.5}
-            loop
+            viewBoxHeight={name.length > 8 ? 148 : 180}
+            strokeWidth={2.4}
+            durationSec={2.6}
+            loop={loop}
           />
         </motion.div>
 
         {tagline ? (
           <motion.p
-            className="mt-4 max-w-2xl font-serif text-xl sm:text-2xl md:text-3xl italic tracking-wide text-[#f0e6dc] sm:mt-6 font-normal"
-            initial={instant ? false : { opacity: 0, y: 16 }}
+            className="mt-2 max-w-2xl font-serif text-lg sm:text-xl md:text-2xl italic tracking-wide text-parchment sm:mt-3 font-normal"
+            initial={instant ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: 0.75,
-              delay: 0.55,
+              duration: 0.65,
+              delay: 0.35,
               ease: [0.22, 1, 0.36, 1],
             }}
           >
@@ -356,37 +359,7 @@ export default function PathDrawingPortfolioHero({
         ) : null}
       </div>
 
-      <motion.a
-        href="#index"
-        aria-label="Scroll to index"
-        className="mt-4 flex flex-col items-center gap-2.5 text-[#D9C6B0]/75 transition-colors hover:text-[#f5efe8]"
-        initial={instant ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 1.1 }}
-      >
-        <span className="text-xs font-mono uppercase tracking-[0.28em] font-semibold">Explore Index</span>
-        <span
-          aria-hidden
-          className="path-drawing-scroll-cue block h-8 w-px origin-top bg-gradient-to-b from-[#BFAC95] to-transparent"
-        />
-      </motion.a>
-
       {children}
-      <style>{`
-        @keyframes path-drawing-scroll-cue {
-          0%, 100% { transform: scaleY(1); opacity: 0.8; }
-          50% { transform: scaleY(0.55); opacity: 0.25; }
-        }
-        [data-path-drawing-hero] .path-drawing-scroll-cue {
-          animation: path-drawing-scroll-cue 1.8s ease-in-out infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          [data-path-drawing-hero] .path-drawing-scroll-cue {
-            animation: none;
-            opacity: 0.45;
-          }
-        }
-      `}</style>
-    </section>
+    </div>
   );
 }
