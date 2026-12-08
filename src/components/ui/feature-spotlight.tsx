@@ -35,22 +35,51 @@ const AnimatedFeatureSpotlight = React.forwardRef<HTMLElement, AnimatedFeatureSp
     },
     ref
   ) => {
+    const [glowPos, setGlowPos] = React.useState<{ x: number; y: number; active: boolean }>({
+      x: 50,
+      y: 50,
+      active: false,
+    });
+
+    const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      setGlowPos({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        active: true,
+      });
+    };
+
+    const handleMouseLeave = () => {
+      setGlowPos((prev) => ({ ...prev, active: false }));
+    };
+
     return (
       <section
         ref={ref}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
         className={cn(
-          'w-full max-w-6xl mx-auto p-8 md:p-12 rounded-2xl bg-[#151210]/95 border border-[#8C7764]/35 overflow-hidden shadow-2xl backdrop-blur-md',
+          'relative w-full max-w-6xl mx-auto p-8 md:p-12 rounded-2xl bg-[#151210]/95 border border-[#8C7764]/35 hover:border-[#BFAC95]/60 transition-colors duration-300 overflow-hidden shadow-2xl backdrop-blur-md',
           className
         )}
         aria-labelledby="feature-spotlight-heading"
         {...props}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        {/* Interactive mouse-following warm sheen */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -inset-px transition-opacity duration-300"
+          style={{
+            opacity: glowPos.active ? 1 : 0,
+            background: `radial-gradient(520px circle at ${glowPos.x}px ${glowPos.y}px, rgba(217, 198, 176, 0.09), transparent 55%)`,
+          }}
+        />
+
+        <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           {/* Left Column: Animated Text Content */}
           <div className="flex flex-col space-y-6 text-center md:text-left items-center md:items-start">
-            <div
-              className="flex items-center space-x-2 text-xs sm:text-sm font-mono uppercase tracking-[0.22em] text-[#D9C6B0] font-semibold animate-in fade-in slide-in-from-top-4 duration-700"
-            >
+            <div className="flex items-center space-x-2 text-xs sm:text-sm font-mono uppercase tracking-[0.22em] text-[#D9C6B0] font-semibold animate-in fade-in slide-in-from-top-4 duration-700">
               {preheaderIcon}
               <span>{preheaderText}</span>
             </div>
@@ -75,10 +104,10 @@ const AnimatedFeatureSpotlight = React.forwardRef<HTMLElement, AnimatedFeatureSp
             </div>
           </div>
 
-          {/* Right Column: Animated Visual */}
-          <div className="relative w-full min-h-[250px] md:min-h-[320px] flex items-center justify-center animate-in fade-in zoom-in-95 duration-700 delay-200">
+          {/* Right Column: Interactive Visual */}
+          <div className="relative w-full min-h-[260px] md:min-h-[340px] flex items-center justify-center animate-in fade-in zoom-in-95 duration-700 delay-200">
             {renderVisual ? (
-              <div className="w-full flex items-center justify-center animate-float">
+              <div className="w-full flex items-center justify-center">
                 {renderVisual}
               </div>
             ) : imageUrl ? (
