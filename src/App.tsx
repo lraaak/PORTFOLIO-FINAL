@@ -688,7 +688,7 @@ export default function App() {
           />
         </div>
 
-        {/* Feature Spotlight 3: FabLab Management System */}
+        {/* Feature Spotlight 4: FabLab Management System */}
         <div className="gsap-spotlight mb-16">
           <AnimatedFeatureSpotlight
             preheaderIcon={<Layers className="h-4 w-4 text-[#BFAC95]" />}
@@ -699,9 +699,10 @@ export default function App() {
               </>
             }
             description="Developed for DLSU Animo Labs, featuring segregated Maker, Client, and Administrator security roles. Automates digital machine reservation queues, tracks equipment operational status, dispatches automated Python email microservices synced with Google Apps Script, and validates reliability with Playwright E2E suites."
-            buttonText="Review Architecture"
+            buttonText="Launch Live App"
             buttonProps={{
-              onClick: () => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }),
+              onClick: () =>
+                window.open('https://fab-lab-attendance-management-syste.vercel.app/', '_blank'),
             }}
             renderVisual={
               <div className="w-full max-w-md p-6 rounded-2xl bg-[#1c1815] border border-[#8C7764]/40 shadow-2xl space-y-4 text-left font-mono">
@@ -710,7 +711,14 @@ export default function App() {
                     <CheckCircle2 className="w-4 h-4 text-[#86efac]" />
                     <span className="text-sm uppercase font-bold text-[#f7f2ec]">FabLab_Ecosystem</span>
                   </div>
-                  <span className="text-xs text-[#BFAC95] font-semibold">Animo Labs</span>
+                  <a
+                    href="https://fab-lab-attendance-management-syste.vercel.app/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-[#86efac] hover:text-[#f7f2ec] underline underline-offset-4 font-semibold"
+                  >
+                    ● Live on Vercel
+                  </a>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5 text-center text-xs sm:text-sm">
