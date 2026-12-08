@@ -25,6 +25,7 @@ import {
   Flame,
   MapPin,
   GraduationCap,
+  Smartphone,
 } from 'lucide-react';
 
 // Register GSAP plugins
@@ -84,7 +85,7 @@ export default function App() {
   const additionalProjects = [
     {
       id: 'pinoybot-archive',
-      num: '04',
+      num: '05',
       title: 'PinoyBot & PinoyBot-Cebu',
       subtitle: 'Code-Switched NLP Token Classifier (AILRIC 2026)',
       description:
@@ -94,7 +95,7 @@ export default function App() {
     },
     {
       id: 'hiker-app',
-      num: '05',
+      num: '06',
       title: 'HikerApp Database Management System',
       subtitle: 'Relational Platform for Hikers & Mountain Guides',
       description:
@@ -104,7 +105,7 @@ export default function App() {
     },
     {
       id: 'data-pipeline',
-      num: '06',
+      num: '07',
       title: 'Kotlin Data Pipeline & Telemetry Ingestion',
       subtitle: 'High-Performance ETL Processing',
       description:
@@ -498,7 +499,71 @@ export default function App() {
           <span className="font-mono text-xs sm:text-sm text-[#D9CEC5]/70">Engineered Platforms &amp; Systems</span>
         </div>
 
-        {/* Feature Spotlight 1: FYI Student Dashboard */}
+        {/* Feature Spotlight 1: Manong-Aide */}
+        <div className="gsap-spotlight mb-12">
+          <AnimatedFeatureSpotlight
+            preheaderIcon={<Smartphone className="h-4 w-4 text-[#BFAC95]" />}
+            preheaderText="Hybrid Mobile & PWA • Multi-Team Production App"
+            heading={
+              <>
+                Manong-Aide — <em className="italic font-normal text-[#D9C6B0]">On-Demand Condo Services</em>
+              </>
+            }
+            description="Cross-platform service-provider app (iOS, Android & PWA) for Manong, an on-demand condominium marketplace built across a 4-team ecosystem. Engineered end-to-end booking lifecycles, adaptive background GPS tracking with OSRM road-distance sorting, Capacitor Camera billing uploads with magic-byte validation, and Supabase Realtime chat & support ticketing protected by strict PostgreSQL RLS."
+            buttonText="Inspect Manong-Aide Repo"
+            buttonProps={{
+              onClick: () => window.open('https://github.com/PieIsSpy/Manong-Aide', '_blank'),
+            }}
+            renderVisual={
+              <div className="w-full max-w-md p-6 rounded-2xl bg-[#1c1815] border border-[#8C7764]/40 shadow-2xl space-y-4 text-left font-mono">
+                <div className="flex items-center justify-between pb-3 border-b border-[#8C7764]/20">
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-[#86efac]" />
+                    <span className="text-sm uppercase font-bold text-[#f7f2ec]">Manong_Aide_Core</span>
+                  </div>
+                  <a
+                    href="https://www.manongph.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-[#D9C6B0] hover:text-[#f7f2ec] underline underline-offset-4 font-semibold"
+                  >
+                    manongph.com
+                  </a>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div className="p-3.5 rounded-lg bg-[#14110f] border border-white/5">
+                    <div className="text-xs text-[#D9CEC5]/70">GPS Heartbeat</div>
+                    <div className="text-2xl font-bold text-[#D9C6B0] mt-0.5">15s / 60s</div>
+                    <div className="text-xs text-[#D9CEC5]/55 mt-0.5">Active / Idle + OSRM</div>
+                  </div>
+                  <div className="p-3.5 rounded-lg bg-[#14110f] border border-white/5">
+                    <div className="text-xs text-[#D9CEC5]/70">Targets</div>
+                    <div className="text-2xl font-bold text-[#BFAC95] mt-0.5">iOS &amp; APK</div>
+                    <div className="text-xs text-[#D9CEC5]/55 mt-0.5">Capacitor + PWA</div>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-lg bg-[#14110f] border border-white/5 space-y-2 text-xs sm:text-sm">
+                  <div className="flex justify-between text-[#f7f2ec]/90">
+                    <span>Backend &amp; Auth:</span>
+                    <span className="text-[#D9C6B0] font-bold">Supabase + Postgres RLS</span>
+                  </div>
+                  <div className="flex justify-between text-[#f7f2ec]/90">
+                    <span>Billing &amp; Chat:</span>
+                    <span className="text-[#D9C6B0] font-bold">Realtime + Private Storage</span>
+                  </div>
+                  <div className="flex justify-between text-[#f7f2ec]/90">
+                    <span>QA Automation:</span>
+                    <span className="text-[#BFAC95]">Jest + Robot / Pabot E2E</span>
+                  </div>
+                </div>
+              </div>
+            }
+          />
+        </div>
+
+        {/* Feature Spotlight 2: FYI Student Dashboard */}
         <div className="gsap-spotlight mb-12">
           <AnimatedFeatureSpotlight
             preheaderIcon={<Cpu className="h-4 w-4 text-[#BFAC95]" />}
@@ -816,13 +881,14 @@ export default function App() {
             <div className="flex flex-wrap gap-2">
               {[
                 'React',
+                'Capacitor (iOS/Android)',
+                'Supabase & Realtime',
                 'GSAP & ScrollTrigger',
                 'FastAPI',
                 'Node.js',
                 'Express.js',
                 'Tailwind CSS',
                 'RESTful APIs',
-                'JWT Auth',
               ].map((w) => (
                 <span
                   key={w}
@@ -840,7 +906,7 @@ export default function App() {
               <h3 className="font-mono text-sm uppercase tracking-widest font-bold">Databases</h3>
             </div>
             <div className="flex flex-wrap gap-2">
-              {['MySQL', 'PostgreSQL', 'MongoDB', 'Relational Schemas'].map((d) => (
+              {['MySQL', 'PostgreSQL & PL/pgSQL', 'Row-Level Security (RLS)', 'MongoDB'].map((d) => (
                 <span
                   key={d}
                   className="px-3 py-1.5 rounded bg-[#0e0c0b] border border-[#8C7764]/35 text-sm font-mono text-[#f7f2ec]"
@@ -861,10 +927,11 @@ export default function App() {
             <div className="flex flex-wrap gap-2">
               {[
                 'Git / GitHub',
-                'VS Code',
-                'Jupyter Notebook',
-                'Postman',
+                'Jest',
+                'Robot Framework',
                 'Playwright E2E',
+                'Postman',
+                'Jupyter Notebook',
                 'Vite',
               ].map((t) => (
                 <span
