@@ -9,6 +9,8 @@ export interface AnimatedFeatureSpotlightProps extends React.HTMLAttributes<HTML
   description: string;
   buttonText: string;
   buttonProps?: ButtonProps;
+  secondaryButtonText?: string;
+  secondaryButtonProps?: ButtonProps;
   imageUrl?: string;
   imageAlt?: string;
   renderVisual?: React.ReactNode;
@@ -24,6 +26,8 @@ const AnimatedFeatureSpotlight = React.forwardRef<HTMLElement, AnimatedFeatureSp
       description,
       buttonText,
       buttonProps,
+      secondaryButtonText,
+      secondaryButtonProps,
       imageUrl,
       imageAlt = 'Feature illustration',
       renderVisual,
@@ -59,10 +63,15 @@ const AnimatedFeatureSpotlight = React.forwardRef<HTMLElement, AnimatedFeatureSp
             <p className="text-base sm:text-lg text-[#e2d7cc]/90 leading-relaxed font-sans animate-in fade-in slide-in-from-top-4 duration-700 delay-300">
               {description}
             </p>
-            <div className="animate-in fade-in slide-in-from-top-4 duration-700 delay-400">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 animate-in fade-in slide-in-from-top-4 duration-700 delay-400">
               <Button size="lg" {...buttonProps}>
                 {buttonText}
               </Button>
+              {secondaryButtonText ? (
+                <Button size="lg" variant="outline" {...secondaryButtonProps}>
+                  {secondaryButtonText}
+                </Button>
+              ) : null}
             </div>
           </div>
 

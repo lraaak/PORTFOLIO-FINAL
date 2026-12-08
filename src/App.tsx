@@ -620,48 +620,68 @@ export default function App() {
           />
         </div>
 
-        {/* Feature Spotlight 2: VGC Mega-Meta Architect */}
+        {/* Feature Spotlight 3: VGC Decision Lab */}
         <div className="gsap-spotlight mb-12">
           <AnimatedFeatureSpotlight
             preheaderIcon={<Flame className="h-4 w-4 text-[#BFAC95]" />}
-            preheaderText="Simulation Engine • Competitive Pokémon VGC"
+            preheaderText="Game-Theory Solver & AlphaZero RL • Pure TypeScript"
             heading={
               <>
-                Custom 4v4 Simulation &amp; <em className="italic font-normal text-[#D9C6B0]">Meta Architect</em>
+                VGC Decision Lab — <em className="italic font-normal text-[#D9C6B0]">Nash LP &amp; Entity-NNUE</em>
               </>
             }
-            description="A comprehensive data-driven analytical simulator and battle engine. It directly scrapes and parses live mechanical TypeScript/JS endpoints from Pokémon Showdown, evaluates defensive overlaps and speed tiers, and resolves 4v4 turn orders dynamically with a heuristic SmartVGCAgent."
-            buttonText="Explore VGC Engine"
+            description="Simultaneous-move game-theory solver, AlphaZero PUCT-MCTS reinforcement learning engine, and interactive decision visualizer built in ~20,600 lines of pure TypeScript & React (zero Python/PyTorch dependencies). Solves 8×8 zero-sum Nash equilibria via Linear Programming, evaluates 90 6v6 Team Preview plans in <200ms, and runs a Stockfish-style Sparse Entity-NNUE trained on 602 high-Elo replays and 2,000+ MCTS self-play games."
+            buttonText="Launch Live Lab"
             buttonProps={{
-              onClick: () => window.open('https://github.com/lraaak/vgc-optimizer', '_blank'),
+              onClick: () => window.open('https://vgc-decision-lab.onrender.com/', '_blank'),
+            }}
+            secondaryButtonText="Inspect GitHub"
+            secondaryButtonProps={{
+              onClick: () => window.open('https://github.com/lraaak/vgc-decision-lab', '_blank'),
             }}
             renderVisual={
               <div className="w-full max-w-md p-6 rounded-2xl bg-[#1c1815] border border-[#8C7764]/40 shadow-2xl space-y-4 text-left font-mono">
                 <div className="flex items-center justify-between pb-3 border-b border-[#8C7764]/20">
                   <div className="flex items-center gap-2">
                     <Activity className="w-4 h-4 text-[#BFAC95]" />
-                    <span className="text-sm uppercase font-bold text-[#f7f2ec]">VGC_Turn_Resolver</span>
+                    <span className="text-sm uppercase font-bold text-[#f7f2ec]">VGC_Decision_Lab</span>
                   </div>
-                  <span className="text-xs text-[#86efac] font-semibold">● Running</span>
+                  <a
+                    href="https://vgc-decision-lab.onrender.com/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-[#86efac] hover:text-[#f7f2ec] underline underline-offset-4 font-semibold"
+                  >
+                    ● Live on Render
+                  </a>
                 </div>
 
-                <div className="space-y-2.5 text-xs sm:text-sm">
-                  <div className="p-3 rounded bg-[#14110f] border border-white/5 flex items-center justify-between gap-2">
-                    <span className="text-[#f7f2ec]/85">Turn Order:</span>
-                    <span className="text-[#D9C6B0] font-bold">Trick Room / Priority +3</span>
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div className="p-3.5 rounded-lg bg-[#14110f] border border-white/5">
+                    <div className="text-xs text-[#D9CEC5]/70">Entity-NNUE Value</div>
+                    <div className="text-2xl font-bold text-[#D9C6B0] mt-0.5">89.7%</div>
+                    <div className="text-xs text-[#D9CEC5]/55 mt-0.5">Val Sign Acc · 40.7K</div>
                   </div>
-                  <div className="p-3 rounded bg-[#14110f] border border-white/5 flex items-center justify-between gap-2">
-                    <span className="text-[#f7f2ec]/85">Mechanics:</span>
-                    <span className="text-[#BFAC95]">Pivots, Redirection</span>
-                  </div>
-                  <div className="p-3 rounded bg-[#14110f] border border-white/5 flex items-center justify-between gap-2">
-                    <span className="text-[#f7f2ec]/85">AI Agent:</span>
-                    <span className="text-[#D9C6B0] font-bold">SmartVGCAgent</span>
+                  <div className="p-3.5 rounded-lg bg-[#14110f] border border-white/5">
+                    <div className="text-xs text-[#D9CEC5]/70">6v6 Team Preview</div>
+                    <div className="text-2xl font-bold text-[#BFAC95] mt-0.5">&lt; 200ms</div>
+                    <div className="text-xs text-[#D9CEC5]/55 mt-0.5">75.9% Top-3 · 90 Plans</div>
                   </div>
                 </div>
 
-                <div className="text-xs text-[#D9CEC5]/65 italic pt-1 leading-relaxed">
-                  * Live Showdown AST parser extracts moves, BST, items, and volatiles into structured dataframes.
+                <div className="p-4 rounded-lg bg-[#14110f] border border-white/5 space-y-2 text-xs sm:text-sm">
+                  <div className="flex justify-between text-[#f7f2ec]/90">
+                    <span>Solver Core:</span>
+                    <span className="text-[#D9C6B0] font-bold">8×8 Nash LP + PUCT-MCTS</span>
+                  </div>
+                  <div className="flex justify-between text-[#f7f2ec]/90">
+                    <span>Neural Stack:</span>
+                    <span className="text-[#D9C6B0] font-bold">Pure-TS NNUE + PolicyNet</span>
+                  </div>
+                  <div className="flex justify-between text-[#f7f2ec]/90">
+                    <span>Codebase &amp; QA:</span>
+                    <span className="text-[#BFAC95]">20.6K LOC · 6/6 Suites</span>
+                  </div>
                 </div>
               </div>
             }
