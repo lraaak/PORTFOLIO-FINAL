@@ -352,8 +352,9 @@ export default function App() {
             </button>
 
             <a
-              href="./Divinagracia_Karl_Resume.pdf"
-              download
+              href="https://drive.google.com/file/d/1zFwlgeaDxsgYstWLG66KwTGHv3hR-Bcm/view?usp=sharing"
+              target="_blank"
+              rel="noreferrer"
               className="group inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#BFAC95]/45 bg-[#1c1815] hover:bg-[#BFAC95] text-[#f7f2ec] hover:text-[#0e0c0b] text-xs sm:text-sm font-mono tracking-wider transition-all duration-200 shadow-sm"
             >
               <FileDown className="w-4 h-4 text-[#BFAC95] group-hover:text-[#0e0c0b] transition-colors" />
@@ -1109,12 +1110,13 @@ export default function App() {
             </button>
 
             <a
-              href="./Divinagracia_Karl_Resume.pdf"
-              download
+              href="https://drive.google.com/file/d/1zFwlgeaDxsgYstWLG66KwTGHv3hR-Bcm/view?usp=sharing"
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg border border-[#BFAC95]/50 bg-[#1c1815] hover:border-[#D9C6B0] text-[#f7f2ec] font-mono text-sm uppercase tracking-wider transition-colors shadow-sm"
             >
               <FileDown className="w-4 h-4 text-[#BFAC95]" />
-              <span>Download Resume</span>
+              <span>View Resume</span>
             </a>
           </div>
 

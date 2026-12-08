@@ -130,15 +130,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
     },
     {
       id: 'act-resume',
-      label: 'Download Resume (PDF)',
+      label: 'Open Resume (Google Drive PDF)',
       group: 'Actions',
       hint: 'PDF',
       icon: <FileDown className="w-4 h-4 text-[#D9C6B0]" />,
       run: () => {
-        const a = document.createElement('a');
-        a.href = './Divinagracia_Karl_Resume.pdf';
-        a.download = 'Divinagracia_Karl_Resume.pdf';
-        a.click();
+        window.open(
+          'https://drive.google.com/file/d/1zFwlgeaDxsgYstWLG66KwTGHv3hR-Bcm/view?usp=sharing',
+          '_blank'
+        );
         onClose();
       },
     },
