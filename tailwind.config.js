@@ -46,10 +46,10 @@ export default {
         },
       },
       fontFamily: {
-        serif: ['"Playfair Display"', 'Georgia', 'serif'],
-        display: ['"Cinzel Decorative"', '"Playfair Display"', 'serif'],
+        serif: ['"Fraunces"', '"Playfair Display"', 'Georgia', 'serif'],
+        display: ['"Fraunces"', '"Playfair Display"', 'serif'],
         mono: ['"JetBrains Mono"', '"Fira Code"', 'monospace'],
-        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         float: {

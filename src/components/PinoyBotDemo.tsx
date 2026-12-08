@@ -326,47 +326,47 @@ export const PinoyBotDemo: React.FC = () => {
       <div className="absolute top-0 right-0 w-64 h-64 bg-[#BFAC95]/5 rounded-full blur-3xl pointer-events-none" />
       
       {/* Sandbox Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-6 border-b border-[#8C7764]/25 gap-3">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-[#BFAC95]/15 text-[#BFAC95]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-5 mb-6 border-b border-[#8C7764]/25 gap-3">
+        <div className="flex items-center gap-3.5">
+          <div className="p-2.5 rounded-lg bg-[#BFAC95]/15 text-[#BFAC95]">
             <Terminal className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="font-serif text-lg font-bold text-[#f5efe8] tracking-wide">
+            <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#f7f2ec] tracking-tight">
               PinoyBot Feature Extraction Sandbox
             </h4>
-            <p className="font-mono text-xs text-[#BFAC95]/70">
-              Direct Port of <code className="text-[#D9C6B0]">feature_utils.py</code> &bull; Word-Level Token Classifier
+            <p className="font-mono text-xs sm:text-sm text-[#D9C6B0]/85 mt-0.5">
+              Direct Port of <code className="text-[#f7f2ec]">feature_utils.py</code> &bull; Word-Level Token Classifier
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono font-semibold bg-[#BFAC95]/15 text-[#D9C6B0] border border-[#BFAC95]/35">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono font-semibold bg-[#BFAC95]/15 text-[#D9C6B0] border border-[#BFAC95]/35">
             <CheckCircle className="w-3.5 h-3.5 text-[#86efac]" />
-            Official Feature Pipeline
+            Client-Side Feature Port
           </span>
         </div>
       </div>
 
       {/* Input controls */}
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div>
-          <label className="block text-xs font-mono uppercase tracking-widest text-[#D9CEC5]/80 font-medium mb-2">
+          <label className="block text-xs sm:text-sm font-mono uppercase tracking-widest text-[#e2d7cc] font-medium mb-2.5">
             Discourse Sentence (Filipino, English, or Code-Switched)
           </label>
-          <div className="flex flex-col sm:flex-row gap-2">
+          <div className="flex flex-col sm:flex-row gap-3">
             <input
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleRun()}
-              className="flex-1 bg-[#0e0c0b] border border-[#8C7764]/40 rounded-lg px-4 py-2.5 font-mono text-sm text-[#f5efe8] placeholder-[#BFAC95]/30 focus:outline-none focus:border-[#BFAC95] focus:ring-1 focus:ring-[#BFAC95]"
+              className="flex-1 bg-[#0e0c0b] border border-[#8C7764]/45 rounded-lg px-4 py-3 font-mono text-sm sm:text-base text-[#f7f2ec] placeholder-[#BFAC95]/40 focus:outline-none focus:border-[#BFAC95] focus:ring-1 focus:ring-[#BFAC95]"
               placeholder="Type code-switched text here..."
             />
             <button
               onClick={handleRun}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#BFAC95] hover:bg-[#D9C6B0] text-[#0e0c0b] text-xs font-mono uppercase tracking-wider font-bold transition-all duration-200 active:scale-95 shrink-0 shadow-md shadow-[#BFAC95]/10"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#BFAC95] hover:bg-[#D9C6B0] text-[#0e0c0b] text-xs sm:text-sm font-mono uppercase tracking-wider font-bold transition-all duration-200 active:scale-95 shrink-0 shadow-md shadow-[#BFAC95]/10"
             >
               <Sparkles className="w-4 h-4" />
               Classify Tokens
@@ -375,8 +375,8 @@ export const PinoyBotDemo: React.FC = () => {
         </div>
 
         {/* Quick presets */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-[11px] font-mono text-[#BFAC95]/60">Presets:</span>
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <span className="text-xs font-mono text-[#BFAC95]/75">Presets:</span>
           {PRESET_EXAMPLES.map((ex, idx) => (
             <button
               key={idx}
@@ -386,7 +386,7 @@ export const PinoyBotDemo: React.FC = () => {
                 setAnalyzedTokens(res);
                 setSelectedTokenIndex(0);
               }}
-              className="text-[11px] font-mono text-[#D9C6B0] hover:text-[#f5efe8] underline underline-offset-2 transition-colors truncate max-w-[200px]"
+              className="text-xs font-mono text-[#D9C6B0] hover:text-[#f7f2ec] underline underline-offset-4 transition-colors truncate max-w-[230px]"
             >
               &ldquo;{ex}&rdquo;
             </button>
@@ -394,10 +394,10 @@ export const PinoyBotDemo: React.FC = () => {
         </div>
 
         {/* Live Tokenizer Output */}
-        <div className="mt-6 pt-5 border-t border-[#8C7764]/25">
-          <div className="text-xs font-mono uppercase tracking-widest text-[#D9CEC5]/80 font-medium mb-3 flex items-center justify-between">
-            <span>Inference Output ({analyzedTokens.length} tokens parsed &bull; click any token to inspect its feature vector)</span>
-            <div className="flex items-center gap-3 text-[11px]">
+        <div className="mt-6 pt-6 border-t border-[#8C7764]/25">
+          <div className="text-xs sm:text-sm font-mono uppercase tracking-wider text-[#e2d7cc] font-medium mb-3.5 flex flex-wrap items-center justify-between gap-2">
+            <span>Inference Output ({analyzedTokens.length} tokens &bull; click any token to inspect)</span>
+            <div className="flex items-center gap-3.5 text-xs">
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#8C7764]" /> FIL</span>
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#BFAC95]" /> HYBRID</span>
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#52443a]" /> ENG</span>
@@ -405,19 +405,19 @@ export const PinoyBotDemo: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2.5 p-4 rounded-lg bg-[#0e0c0b] border border-[#8C7764]/30 min-h-[90px] items-center">
+          <div className="flex flex-wrap gap-3 p-5 rounded-lg bg-[#0e0c0b] border border-[#8C7764]/35 min-h-[100px] items-center">
             {analyzedTokens.map((item, idx) => {
               const isSelected = selectedTokenIndex === idx;
               return (
                 <button
                   key={idx}
                   onClick={() => setSelectedTokenIndex(idx)}
-                  className={`group relative inline-flex flex-col items-center px-3 py-1.5 rounded-md border text-xs font-mono transition-all duration-200 cursor-pointer ${
+                  className={`group relative inline-flex flex-col items-center px-3.5 py-2 rounded-md border text-sm font-mono transition-all duration-200 cursor-pointer ${
                     isSelected ? 'ring-2 ring-[#D9C6B0] scale-105' : 'hover:scale-105'
                   } ${getBadgeStyle(item.label)}`}
                 >
                   <span className="font-semibold">{item.token}</span>
-                  <span className="text-[9px] uppercase tracking-wider opacity-80">{item.label}</span>
+                  <span className="text-[11px] uppercase tracking-wider opacity-85">{item.label}</span>
                 </button>
               );
             })}
@@ -425,51 +425,51 @@ export const PinoyBotDemo: React.FC = () => {
 
           {/* Feature Inspection Panel for Selected Token */}
           {selectedToken && (
-            <div className="mt-4 p-4 rounded-lg bg-[#1c1815] border border-[#8C7764]/35 font-mono text-xs space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-[#8C7764]/20">
-                <div className="flex items-center gap-2">
+            <div className="mt-4 p-5 rounded-lg bg-[#1c1815] border border-[#8C7764]/35 font-mono text-xs sm:text-sm space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#8C7764]/20">
+                <div className="flex items-center gap-2.5">
                   <Info className="w-4 h-4 text-[#BFAC95]" />
-                  <span className="text-sm font-bold text-[#f5efe8]">
+                  <span className="text-base font-bold text-[#f7f2ec]">
                     Token: &ldquo;{selectedToken.token}&rdquo;
                   </span>
-                  <span className={`px-2 py-0.5 rounded text-[10px] ${getBadgeStyle(selectedToken.label)}`}>
+                  <span className={`px-2.5 py-0.5 rounded text-xs ${getBadgeStyle(selectedToken.label)}`}>
                     {selectedToken.label} &bull; {(selectedToken.confidence * 100).toFixed(0)}%
                   </span>
                 </div>
-                <span className="text-[10px] text-[#D9CEC5]/60">feature_utils inspector</span>
+                <span className="text-xs text-[#D9CEC5]/70">feature_utils inspector</span>
               </div>
 
-              <div className="text-[#D9C6B0] font-sans text-xs">
+              <div className="text-[#D9C6B0] font-sans text-sm sm:text-base">
                 <strong>Decision Path:</strong> {selectedToken.reason}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
-                <div className="p-2 rounded bg-[#120f0d] border border-white/5">
-                  <span className="text-[#D9CEC5]/50 block">Prefix (starts_):</span>
-                  <span className="text-[#f5efe8] font-bold">{selectedToken.features.has_fil_prefix || 'None'}</span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 text-xs sm:text-sm">
+                <div className="p-3 rounded bg-[#120f0d] border border-white/5">
+                  <span className="text-[#D9CEC5]/60 block text-xs">Prefix (starts_):</span>
+                  <span className="text-[#f7f2ec] font-bold mt-0.5 block">{selectedToken.features.has_fil_prefix || 'None'}</span>
                 </div>
-                <div className="p-2 rounded bg-[#120f0d] border border-white/5">
-                  <span className="text-[#D9CEC5]/50 block">Foreign letters:</span>
-                  <span className="text-[#f5efe8] font-bold">
+                <div className="p-3 rounded bg-[#120f0d] border border-white/5">
+                  <span className="text-[#D9CEC5]/60 block text-xs">Foreign letters:</span>
+                  <span className="text-[#f7f2ec] font-bold mt-0.5 block">
                     {selectedToken.features.has_non_fil_letters.length > 0 ? selectedToken.features.has_non_fil_letters.join(', ') : 'None (FIL)'}
                   </span>
                 </div>
-                <div className="p-2 rounded bg-[#120f0d] border border-white/5">
-                  <span className="text-[#D9CEC5]/50 block">Reduplication:</span>
-                  <span className="text-[#f5efe8] font-bold">
+                <div className="p-3 rounded bg-[#120f0d] border border-white/5">
+                  <span className="text-[#D9CEC5]/60 block text-xs">Reduplication:</span>
+                  <span className="text-[#f7f2ec] font-bold mt-0.5 block">
                     {selectedToken.features.has_reduplication ? 'Yes (Full)' : selectedToken.features.has_partial_reduplication ? 'Yes (Partial)' : 'No'}
                   </span>
                 </div>
-                <div className="p-2 rounded bg-[#120f0d] border border-white/5">
-                  <span className="text-[#D9CEC5]/50 block">Hybrid Rule:</span>
-                  <span className="text-[#f5efe8] font-bold">{selectedToken.features.is_hybrid ? 'True (Affix+Root)' : 'False'}</span>
+                <div className="p-3 rounded bg-[#120f0d] border border-white/5">
+                  <span className="text-[#D9CEC5]/60 block text-xs">Hybrid Rule:</span>
+                  <span className="text-[#f7f2ec] font-bold mt-0.5 block">{selectedToken.features.is_hybrid ? 'True (Affix+Root)' : 'False'}</span>
                 </div>
               </div>
             </div>
           )}
 
-          <p className="mt-3 text-[11px] font-mono text-[#D9CEC5]/60 italic">
-            * Direct implementation of <code className="text-[#D9C6B0]">feature_utils.py</code> (sub-word affixes, reduplication regex, English cluster checks, and sequential context). Evaluated on 42,000+ COHFIE tokens at AILRIC 2026.
+          <p className="mt-4 text-xs sm:text-sm font-mono text-[#D9CEC5]/75 italic leading-relaxed">
+            * Disclaimer: This interactive client-side port approximates <code className="text-[#D9C6B0]">feature_utils.py</code> and is not 100% identical to the full trained Random Forest classifier evaluated on 42,000+ COHFIE tokens at AILRIC 2026.
           </p>
         </div>
       </div>

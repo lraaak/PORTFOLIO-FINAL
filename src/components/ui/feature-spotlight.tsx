@@ -45,18 +45,18 @@ const AnimatedFeatureSpotlight = React.forwardRef<HTMLElement, AnimatedFeatureSp
           {/* Left Column: Animated Text Content */}
           <div className="flex flex-col space-y-6 text-center md:text-left items-center md:items-start">
             <div
-              className="flex items-center space-x-2 text-xs font-mono uppercase tracking-widest text-[#BFAC95] font-semibold animate-in fade-in slide-in-from-top-4 duration-700"
+              className="flex items-center space-x-2 text-xs sm:text-sm font-mono uppercase tracking-[0.22em] text-[#D9C6B0] font-semibold animate-in fade-in slide-in-from-top-4 duration-700"
             >
               {preheaderIcon}
               <span>{preheaderText}</span>
             </div>
             <h2
               id="feature-spotlight-heading"
-              className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#f5eee8] animate-in fade-in slide-in-from-top-4 duration-700 delay-150"
+              className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12] text-[#f7f2ec] animate-in fade-in slide-in-from-top-4 duration-700 delay-150"
             >
               {heading}
             </h2>
-            <p className="text-base sm:text-lg text-[#c5b8ab] leading-relaxed font-sans animate-in fade-in slide-in-from-top-4 duration-700 delay-300">
+            <p className="text-base sm:text-lg text-[#e2d7cc]/90 leading-relaxed font-sans animate-in fade-in slide-in-from-top-4 duration-700 delay-300">
               {description}
             </p>
             <div className="animate-in fade-in slide-in-from-top-4 duration-700 delay-400">

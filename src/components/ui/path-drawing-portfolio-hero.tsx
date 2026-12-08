@@ -246,9 +246,9 @@ function SvgPathDrawingTextAnimation({
           strokeLinejoin="round"
           strokeLinecap="round"
           fontSize={fontSize}
-          fontWeight="bold"
-          fontFamily="Arial, Helvetica, sans-serif"
-          letterSpacing="0.02em"
+          fontWeight="700"
+          fontFamily='"Fraunces", "Playfair Display", Georgia, serif'
+          letterSpacing="0.03em"
         >
           {display}
         </text>
@@ -310,7 +310,7 @@ export default function PathDrawingPortfolioHero({
       <div className="relative z-10 flex w-full max-w-6xl flex-col items-center px-6 pb-6 pt-16 text-center sm:px-10 sm:pb-8">
         {eyebrow ? (
           <motion.p
-            className="mb-4 text-[0.7rem] font-mono uppercase tracking-[0.35em] text-[#BFAC95] sm:mb-6 sm:text-xs font-semibold"
+            className="mb-4 text-xs sm:text-sm font-mono uppercase tracking-[0.35em] text-[#D9C6B0] sm:mb-6 font-semibold"
             initial={instant ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -330,11 +330,11 @@ export default function PathDrawingPortfolioHero({
             text={name}
             fromColor={fromColor}
             toColor={toColor}
-            className="w-full min-h-[160px] sm:min-h-[220px] md:min-h-[280px]"
-            fontSize={name.length > 14 ? 64 : name.length > 8 ? 84 : 130}
-            viewBoxWidth={name.length > 8 ? 1100 : 860}
-            viewBoxHeight={name.length > 8 ? 180 : 220}
-            strokeWidth={2.4}
+            className="w-full min-h-[180px] sm:min-h-[240px] md:min-h-[300px]"
+            fontSize={name.length > 14 ? 86 : name.length > 8 ? 104 : 148}
+            viewBoxWidth={name.length > 8 ? 1160 : 880}
+            viewBoxHeight={name.length > 8 ? 200 : 240}
+            strokeWidth={2.6}
             durationSec={5.5}
             loop
           />
@@ -342,7 +342,7 @@ export default function PathDrawingPortfolioHero({
 
         {tagline ? (
           <motion.p
-            className="mt-4 max-w-xl font-serif text-base italic tracking-wide text-[#D9CEC5] sm:mt-6 sm:text-xl font-normal"
+            className="mt-4 max-w-2xl font-serif text-xl sm:text-2xl md:text-3xl italic tracking-wide text-[#f0e6dc] sm:mt-6 font-normal"
             initial={instant ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
@@ -359,12 +359,12 @@ export default function PathDrawingPortfolioHero({
       <motion.a
         href="#index"
         aria-label="Scroll to index"
-        className="mt-4 flex flex-col items-center gap-2 text-[#BFAC95]/60 transition-colors hover:text-[#D9C6B0]"
+        className="mt-4 flex flex-col items-center gap-2.5 text-[#D9C6B0]/75 transition-colors hover:text-[#f5efe8]"
         initial={instant ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, delay: 1.1 }}
       >
-        <span className="text-[0.65rem] font-mono uppercase tracking-[0.28em] font-medium">Explore Index</span>
+        <span className="text-xs font-mono uppercase tracking-[0.28em] font-semibold">Explore Index</span>
         <span
           aria-hidden
           className="path-drawing-scroll-cue block h-8 w-px origin-top bg-gradient-to-b from-[#BFAC95] to-transparent"
